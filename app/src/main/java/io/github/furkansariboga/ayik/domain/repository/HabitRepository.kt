@@ -18,10 +18,18 @@
 package io.github.furkansariboga.ayik.domain.repository
 
 import io.github.furkansariboga.ayik.domain.model.Habit
+import io.github.furkansariboga.ayik.domain.model.Relapse
 import kotlinx.coroutines.flow.Flow
 
 interface HabitRepository {
     fun getAllHabits(): Flow<List<Habit>>
+    fun getHabitById(id: Int): Flow<Habit?>
     suspend fun insertHabit(habit: Habit)
+    suspend fun updateHabit(habit: Habit)
     suspend fun deleteHabit(habit: Habit)
+
+    // Relapse operations
+    suspend fun insertRelapse(relapse: Relapse)
+    fun getRelapsesForHabit(habitId: Int): Flow<List<Relapse>>
+    suspend fun deleteRelapsesForHabit(habitId: Int)
 }

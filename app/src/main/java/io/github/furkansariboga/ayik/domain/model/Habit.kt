@@ -27,5 +27,6 @@ data class Habit(
     val name: String,
     val lastOccurrenceTimestamp: Long,
     val dailyCost: Double = 0.0,
-    val createdTimestamp: Long = System.currentTimeMillis()
+    val createdTimestamp: Long = System.currentTimeMillis(),
+    val dailyTimeMinutes: Int = 0
 )

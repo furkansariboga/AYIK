@@ -88,13 +88,9 @@
     <string name="about">Tentang</string>
     <string name="about_disclaimer">AYIK adalah alat pelacak mandiri dan tidak memberikan saran medis, diagnosis, atau pengobatan. Selalu konsultasikan dengan dokter atau penyedia kesehatan yang berkualifikasi.</string>
     <string name="about_disclaimer_2">Aplikasi ini disediakan hanya untuk tujuan informasi dan motivasi. BUKAN pengganti saran medis profesional. Perangkat lunak disediakan \"apa adanya\", tanpa jaminan apa pun.</string>
-    <string name="widget_counter_small">AYIK Penghitung (Kecil)</string>
-    <string name="widget_counter_medium">AYIK Penghitung</string>
     <string name="widget_heatmap_small">AYIK Peta (Kecil)</string>
     <string name="widget_heatmap_medium">AYIK Peta</string>
     <string name="widget_heatmap_large">AYIK Peta (Besar)</string>
-    <string name="widget_counter_small_desc">Menampilkan penghitung seri</string>
-    <string name="widget_counter_medium_desc">Menampilkan nama dan penghitung</string>
     <string name="widget_heatmap_small_desc">Penghitung dengan peta mini</string>
     <string name="widget_heatmap_medium_desc">Penghitung dengan peta 8 minggu</string>
     <string name="widget_heatmap_large_desc">Penghitung dengan peta 12 minggu</string>
@@ -107,4 +103,128 @@
     <string name="milestone_months">%1$d Bulan</string>
     <string name="milestone_one_year">1 Tahun</string>
     <string name="milestone_years">%1$d Tahun</string>
+
+    <!-- ===== Remaining UI strings (translated) ===== -->
+
+    <!-- Widget Settings -->
+    <string name="widget_update_interval">Interval Pembaruan Widget</string>
+    <string name="battery_warning_title">Peringatan Konsumsi Baterai</string>
+    <string name="battery_warning_desc">Memilih interval 1, 5, atau 10 menit menggunakan AlarmManager dan akan meningkatkan pemakaian baterai secara signifikan. Android juga dapat membatasi alarm tepat ini. Apakah Anda yakin ingin melanjutkan?</string>
+    <string name="proceed">Lanjutkan</string>
+
+    <!-- Next milestone -->
+    <string name="next_milestone">Pencapaian berikutnya</string>
+    <string name="milestone_in_days">dalam %1$d hari</string>
+    <string name="milestone_today">hari ini</string>
+
+    <!-- Relapse / rest token time + undo -->
+    <string name="when_did_it_happen">Kapan itu terjadi?</string>
+    <string name="now">Sekarang</string>
+    <string name="custom_time">Waktu khusus…</string>
+    <string name="undo">Urungkan</string>
+    <string name="relapse_undone">Kambuh diurungkan</string>
+    <string name="delete_entry">Hapus entri</string>
+    <string name="confirm_delete_relapse">Hapus kambuh ini? Seri akan dihitung ulang.</string>
+    <string name="confirm_delete_rest_token">Hapus entri ini?</string>
+
+    <!-- Relapse triggers -->
+    <string name="trigger_stress">Stres</string>
+    <string name="trigger_boredom">Kebosanan</string>
+    <string name="trigger_social">Sosial</string>
+    <string name="trigger_loneliness">Kesepian</string>
+    <string name="trigger_celebration">Perayaan</string>
+    <string name="trigger_other">Lainnya</string>
+
+    <!-- Selection / sort / bulk delete -->
+    <string name="selected_count">%1$d dipilih</string>
+    <string name="delete_selected">Hapus yang dipilih</string>
+    <string name="confirm_bulk_delete">Hapus %1$d pelacak? Semua datanya akan hilang secara permanen.</string>
+    <string name="sort">Urutkan</string>
+    <string name="sort_recent_relapse">Aktivitas terbaru</string>
+    <string name="sort_name">Nama (A–Z)</string>
+    <string name="sort_longest_streak">Seri terpanjang saat ini</string>
+    <string name="sort_created">Tanggal dibuat</string>
+
+    <!-- Heatmap legend / accessibility -->
+    <string name="legend_clean">Bersih</string>
+    <string name="legend_relapse">Kambuh</string>
+    <string name="legend_difficult">Sulit</string>
+    <string name="legend_paused">Dijeda</string>
+    <string name="cd_activity_heatmap">Peta aktivitas: %1$d hari bersih, %2$d kambuh, %3$d hari ditandai sejak dibuat.</string>
+    <string name="cd_relapses_by_hour_chart">Diagram batang kambuh per jam dalam sehari.</string>
+    <string name="cd_relapses_by_day_chart">Diagram batang kambuh per hari dalam seminggu.</string>
+    <string name="open_app">Buka AYIK</string>
+
+    <!-- Widget config -->
+    <string name="select_habit">Pilih Kebiasaan</string>
+    <string name="no_habits_for_widget">Belum ada kebiasaan yang dilacak. Tambahkan satu di aplikasi terlebih dahulu.</string>
+
+    <!-- Widget update interval formatting -->
+    <string name="interval_minutes">%1$d mnt</string>
+    <string name="interval_one_hour">1 jam</string>
+    <string name="interval_hours">%1$d jam</string>
+
+    <!-- Milestone notification -->
+    <string name="notification_channel_milestones">Pencapaian Tonggak</string>
+    <string name="notification_channel_milestones_desc">Notifikasi untuk pencapaian tonggak</string>
+    <string name="milestone_notification_title">%1$s %2$s!</string>
+    <string name="milestone_notification_text">%1$s — Anda telah mencapai tonggak baru!</string>
+
+    <!-- Theme -->
+    <string name="theme">Tema</string>
+    <string name="theme_system">Ikuti sistem</string>
+    <string name="theme_light">Terang</string>
+    <string name="theme_dark">Gelap</string>
+    <string name="theme_amoled">Hitam AMOLED</string>
+    <string name="dynamic_color">Warna dinamis</string>
+    <string name="dynamic_color_desc">Gunakan warna dari wallpaper Anda (Android 12+)</string>
+    <string name="security_hide_recents">Sembunyikan konten di aplikasi terbaru</string>
+    <string name="security_hide_recents_desc">Memblokir tangkapan layar dan menyembunyikan aplikasi di daftar terbaru</string>
+
+    <!-- Data backup / restore -->
+    <string name="data">Data</string>
+    <string name="export_data">Ekspor data</string>
+    <string name="export_data_desc">Simpan semua pelacak dan riwayat ke sebuah file</string>
+    <string name="import_data">Impor data</string>
+    <string name="import_data_desc">Pulihkan pelacak dan riwayat dari sebuah file</string>
+    <string name="export_success">Data diekspor</string>
+    <string name="export_failed">Ekspor gagal</string>
+    <string name="import_success">Data diimpor</string>
+    <string name="import_failed">Impor gagal — file tidak dikenali</string>
+    <string name="import_confirm_title">Impor data?</string>
+    <string name="import_confirm_desc">Ini menambahkan pelacak dari file ke data Anda yang ada. Lanjutkan?</string>
+
+    <!-- Lock attempt throttling -->
+    <string name="too_many_attempts">Terlalu banyak percobaan. Coba lagi dalam %1$d dtk.</string>
+
+    <!-- Onboarding / disclaimer acknowledgment -->
+    <string name="onboarding_welcome_title">Selamat datang di AYIK</string>
+    <string name="onboarding_welcome_body">AYIK adalah alat pribadi yang berjalan di perangkat untuk melacak waktu sejak kebiasaan terakhir terjadi. Buat pelacak, catat kejadian, dan pantau kemajuan Anda.</string>
+    <string name="onboarding_privacy_title">Data Anda tetap di perangkat Anda</string>
+    <string name="onboarding_privacy_body">Semua yang Anda lacak disimpan secara lokal di perangkat ini dan tidak dikumpulkan atau dikirim ke mana pun. Anda dapat mengunci aplikasi dan mengekspor data kapan saja.</string>
+    <string name="onboarding_disclaimer_title">Penting: bukan saran medis</string>
+    <string name="onboarding_disclaimer_ack">Saya memahami bahwa AYIK adalah alat pelacak mandiri dan tidak memberikan saran medis, dan bahwa saya harus berkonsultasi dengan profesional kesehatan yang berkualifikasi jika membutuhkan bantuan.</string>
+    <string name="i_understand">Saya mengerti</string>
+    <string name="next">Berikutnya</string>
+    <string name="get_started">Mulai</string>
+
+    <!-- Help / crisis resources -->
+    <string name="help_resources">Bantuan dan sumber daya</string>
+    <string name="help_resources_desc">Dukungan profesional dan krisis</string>
+    <string name="help_resources_intro">AYIK bukan pengganti perawatan profesional. Jika Anda membutuhkan bantuan, hubungi dokter atau salah satu layanan di bawah ini.</string>
+    <string name="help_find_help_title">Temukan profesional kesehatan</string>
+    <string name="help_find_help_desc">Bicaralah dengan dokter atau penyedia kesehatan berkualifikasi di daerah Anda.</string>
+    <string name="help_intl_title">Saluran krisis internasional (findahelpline.com)</string>
+    <string name="help_intl_desc">Direktori saluran dukungan gratis dan rahasia di seluruh dunia.</string>
+    <string name="help_who_title">Organisasi Kesehatan Dunia</string>
+    <string name="help_who_desc">Informasi tentang topik dan layanan kesehatan.</string>
+    <string name="help_emergency_note">Jika Anda dalam bahaya langsung, segera hubungi nomor darurat setempat.</string>
+
+    <!-- About / legal -->
+    <string name="privacy_policy">Kebijakan privasi</string>
+    <string name="terms_of_use">Ketentuan penggunaan</string>
+    <string name="open_source_licenses">Lisensi sumber terbuka</string>
+    <string name="source_code">Kode sumber</string>
+    <string name="source_code_desc">AYIK adalah perangkat lunak bebas (GPL v3). Lihat sumbernya.</string>
+    <string name="version">Versi</string>
 </resources>

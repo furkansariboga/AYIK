@@ -81,21 +81,3 @@ fun MilestoneBadge(
         }
     }
 }
-
-@Composable
-fun MilestoneBadgeRow(
-    milestones: List<Milestone>,
-    modifier: Modifier = Modifier
-) {
-    if (milestones.isEmpty()) return
-
-    val recentMilestones = milestones.takeLast(5).reversed()
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        recentMilestones.forEachIndexed { index, milestone ->
-            MilestoneBadge(milestone = milestone, animate = true)
-        }
-    }
-}

@@ -100,13 +100,9 @@
     <string name="about_disclaimer_2">This application is provided for informational and motivational purposes only. It is NOT a substitute for professional medical advice, diagnosis, or treatment. Never disregard professional medical advice or delay in seeking it because of something you have tracked in this application. The software is provided \"as is\", without warranty of any kind.</string>
 
     <!-- Widgets -->
-    <string name="widget_counter_small">AYIK Counter (Small)</string>
-    <string name="widget_counter_medium">AYIK Counter</string>
     <string name="widget_heatmap_small">AYIK Heatmap (Small)</string>
     <string name="widget_heatmap_medium">AYIK Heatmap</string>
     <string name="widget_heatmap_large">AYIK Heatmap (Large)</string>
-    <string name="widget_counter_small_desc">Shows streak counter</string>
-    <string name="widget_counter_medium_desc">Shows habit name and streak counter</string>
     <string name="widget_heatmap_small_desc">12-week dot map with streak counter</string>
     <string name="widget_heatmap_medium_desc">24-week dot map with streak counter</string>
     <string name="widget_heatmap_large_desc">52-week dot map with streak, relapses, and legend</string>
@@ -125,4 +121,118 @@
     <string name="milestone_months">%1$d Months</string>
     <string name="milestone_one_year">1 Year</string>
     <string name="milestone_years">%1$d Years</string>
+    <string name="next_milestone">Next milestone</string>
+    <string name="milestone_in_days">in %1$d days</string>
+    <string name="milestone_today">today</string>
+
+    <!-- Relapse / rest token time + undo -->
+    <string name="when_did_it_happen">When did it happen?</string>
+    <string name="now">Now</string>
+    <string name="custom_time">Custom time…</string>
+    <string name="undo">Undo</string>
+    <string name="relapse_undone">Relapse undone</string>
+    <string name="delete_entry">Delete entry</string>
+    <string name="confirm_delete_relapse">Delete this relapse entry? The streak will be recalculated.</string>
+    <string name="confirm_delete_rest_token">Delete this entry?</string>
+
+    <!-- Relapse triggers (localizable) -->
+    <string name="trigger_stress">Stress</string>
+    <string name="trigger_boredom">Boredom</string>
+    <string name="trigger_social">Social</string>
+    <string name="trigger_loneliness">Loneliness</string>
+    <string name="trigger_celebration">Celebration</string>
+    <string name="trigger_other">Other</string>
+
+    <!-- Selection / sort / bulk delete -->
+    <string name="selected_count">%1$d selected</string>
+    <string name="delete_selected">Delete selected</string>
+    <string name="confirm_bulk_delete">Delete %1$d tracker(s)? All of their data will be permanently lost.</string>
+    <string name="sort">Sort</string>
+    <string name="sort_recent_relapse">Most recent activity</string>
+    <string name="sort_name">Name (A–Z)</string>
+    <string name="sort_longest_streak">Longest current streak</string>
+    <string name="sort_created">Date created</string>
+
+    <!-- Heatmap legend / accessibility -->
+    <string name="legend_clean">Clean</string>
+    <string name="legend_relapse">Relapse</string>
+    <string name="legend_difficult">Difficult</string>
+    <string name="legend_paused">Paused</string>
+    <string name="cd_activity_heatmap">Activity heatmap: %1$d clean days, %2$d relapses, %3$d marked days since creation.</string>
+    <string name="cd_relapses_by_hour_chart">Bar chart of relapses by hour of day.</string>
+    <string name="cd_relapses_by_day_chart">Bar chart of relapses by day of week.</string>
+    <string name="open_app">Open AYIK</string>
+
+    <!-- Widget config (localizable) -->
+    <string name="select_habit">Select Habit</string>
+    <string name="no_habits_for_widget">No habits tracked yet. Add one in the app first.</string>
+
+    <!-- Widget update interval formatting -->
+    <string name="interval_minutes">%1$d mins</string>
+    <string name="interval_one_hour">1 hour</string>
+    <string name="interval_hours">%1$d hours</string>
+
+    <!-- Milestone notification -->
+    <string name="notification_channel_milestones">Milestone Achievements</string>
+    <string name="notification_channel_milestones_desc">Notifications for milestone achievements</string>
+    <string name="milestone_notification_title">%1$s %2$s!</string>
+    <string name="milestone_notification_text">%1$s — You\'ve reached a new milestone!</string>
+
+    <!-- Theme -->
+    <string name="theme">Theme</string>
+    <string name="theme_system">Follow system</string>
+    <string name="theme_light">Light</string>
+    <string name="theme_dark">Dark</string>
+    <string name="theme_amoled">AMOLED black</string>
+    <string name="dynamic_color">Dynamic color</string>
+    <string name="dynamic_color_desc">Use colors from your wallpaper (Android 12+)</string>
+    <string name="security_hide_recents">Hide content in recents</string>
+    <string name="security_hide_recents_desc">Blocks screenshots and hides the app in the recents list</string>
+
+    <!-- Data backup / restore -->
+    <string name="data">Data</string>
+    <string name="export_data">Export data</string>
+    <string name="export_data_desc">Save all trackers and history to a file</string>
+    <string name="import_data">Import data</string>
+    <string name="import_data_desc">Restore trackers and history from a file</string>
+    <string name="export_success">Data exported</string>
+    <string name="export_failed">Export failed</string>
+    <string name="import_success">Data imported</string>
+    <string name="import_failed">Import failed — file not recognized</string>
+    <string name="import_confirm_title">Import data?</string>
+    <string name="import_confirm_desc">This adds the trackers from the file to your existing data. Continue?</string>
+
+    <!-- Lock attempt throttling -->
+    <string name="too_many_attempts">Too many attempts. Try again in %1$d s.</string>
+
+    <!-- Onboarding / disclaimer acknowledgment -->
+    <string name="onboarding_welcome_title">Welcome to AYIK</string>
+    <string name="onboarding_welcome_body">AYIK is a private, on-device tool for tracking time since a habit\'s last occurrence. Create trackers, log occurrences, and watch your progress.</string>
+    <string name="onboarding_privacy_title">Your data stays on your device</string>
+    <string name="onboarding_privacy_body">Everything you track is stored locally on this device and is not collected or sent anywhere. You can lock the app and export your data at any time.</string>
+    <string name="onboarding_disclaimer_title">Important: not medical advice</string>
+    <string name="onboarding_disclaimer_ack">I understand that AYIK is a self-tracking tool and does not provide medical advice, and that I should consult a qualified health professional if I need help.</string>
+    <string name="i_understand">I understand</string>
+    <string name="next">Next</string>
+    <string name="get_started">Get started</string>
+
+    <!-- Help / crisis resources -->
+    <string name="help_resources">Help &amp; resources</string>
+    <string name="help_resources_desc">Professional and crisis support</string>
+    <string name="help_resources_intro">AYIK is not a substitute for professional care. If you need help, please contact a doctor or one of the services below.</string>
+    <string name="help_find_help_title">Find a health professional</string>
+    <string name="help_find_help_desc">Talk to a doctor or qualified health provider in your area.</string>
+    <string name="help_intl_title">International crisis lines (findahelpline.com)</string>
+    <string name="help_intl_desc">A directory of free, confidential support lines worldwide.</string>
+    <string name="help_who_title">World Health Organization</string>
+    <string name="help_who_desc">Information on health topics and services.</string>
+    <string name="help_emergency_note">If you are in immediate danger, contact your local emergency number right away.</string>
+
+    <!-- About / legal -->
+    <string name="privacy_policy">Privacy policy</string>
+    <string name="terms_of_use">Terms of use</string>
+    <string name="open_source_licenses">Open-source licenses</string>
+    <string name="source_code">Source code</string>
+    <string name="source_code_desc">AYIK is free software (GPL v3). View the source.</string>
+    <string name="version">Version</string>
 </resources>

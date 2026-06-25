@@ -88,13 +88,9 @@
     <string name="about">À propos</string>
     <string name="about_disclaimer">AYIK est un outil de suivi personnel et ne fournit pas de conseils médicaux, de diagnostic ni de traitement. Consultez toujours un médecin qualifié.</string>
     <string name="about_disclaimer_2">Cette application est fournie à titre informatif et motivationnel uniquement. Elle ne remplace PAS un avis médical professionnel. Le logiciel est fourni \"tel quel\", sans garantie.</string>
-    <string name="widget_counter_small">AYIK Compteur (Petit)</string>
-    <string name="widget_counter_medium">AYIK Compteur</string>
     <string name="widget_heatmap_small">AYIK Carte (Petit)</string>
     <string name="widget_heatmap_medium">AYIK Carte</string>
     <string name="widget_heatmap_large">AYIK Carte (Grand)</string>
-    <string name="widget_counter_small_desc">Affiche le compteur de série</string>
-    <string name="widget_counter_medium_desc">Affiche le nom et le compteur</string>
     <string name="widget_heatmap_small_desc">Compteur avec mini carte</string>
     <string name="widget_heatmap_medium_desc">Compteur avec carte 8 semaines</string>
     <string name="widget_heatmap_large_desc">Compteur avec carte 12 semaines</string>
@@ -107,4 +103,128 @@
     <string name="milestone_months">%1$d Mois</string>
     <string name="milestone_one_year">1 An</string>
     <string name="milestone_years">%1$d Ans</string>
+
+    <!-- ===== Remaining UI strings (translated) ===== -->
+
+    <!-- Widget Settings -->
+    <string name="widget_update_interval">Intervalle de mise à jour du widget</string>
+    <string name="battery_warning_title">Avertissement de consommation de batterie</string>
+    <string name="battery_warning_desc">Choisir un intervalle de 1, 5 ou 10 minutes utilise AlarmManager et augmentera considérablement la consommation de batterie. Android peut aussi limiter ces alarmes exactes. Êtes-vous sûr de vouloir continuer ?</string>
+    <string name="proceed">Continuer</string>
+
+    <!-- Next milestone -->
+    <string name="next_milestone">Prochain jalon</string>
+    <string name="milestone_in_days">dans %1$d jours</string>
+    <string name="milestone_today">aujourd\'hui</string>
+
+    <!-- Relapse / rest token time + undo -->
+    <string name="when_did_it_happen">Quand est-ce arrivé ?</string>
+    <string name="now">Maintenant</string>
+    <string name="custom_time">Heure personnalisée…</string>
+    <string name="undo">Annuler</string>
+    <string name="relapse_undone">Rechute annulée</string>
+    <string name="delete_entry">Supprimer l\'entrée</string>
+    <string name="confirm_delete_relapse">Supprimer cette rechute ? La série sera recalculée.</string>
+    <string name="confirm_delete_rest_token">Supprimer cette entrée ?</string>
+
+    <!-- Relapse triggers -->
+    <string name="trigger_stress">Stress</string>
+    <string name="trigger_boredom">Ennui</string>
+    <string name="trigger_social">Social</string>
+    <string name="trigger_loneliness">Solitude</string>
+    <string name="trigger_celebration">Célébration</string>
+    <string name="trigger_other">Autre</string>
+
+    <!-- Selection / sort / bulk delete -->
+    <string name="selected_count">%1$d sélectionné(s)</string>
+    <string name="delete_selected">Supprimer la sélection</string>
+    <string name="confirm_bulk_delete">Supprimer %1$d suivi(s) ? Toutes leurs données seront définitivement perdues.</string>
+    <string name="sort">Trier</string>
+    <string name="sort_recent_relapse">Activité la plus récente</string>
+    <string name="sort_name">Nom (A–Z)</string>
+    <string name="sort_longest_streak">Plus longue série actuelle</string>
+    <string name="sort_created">Date de création</string>
+
+    <!-- Heatmap legend / accessibility -->
+    <string name="legend_clean">Sans</string>
+    <string name="legend_relapse">Rechute</string>
+    <string name="legend_difficult">Difficile</string>
+    <string name="legend_paused">En pause</string>
+    <string name="cd_activity_heatmap">Carte d\'activité : %1$d jours sans, %2$d rechutes, %3$d jours marqués depuis la création.</string>
+    <string name="cd_relapses_by_hour_chart">Graphique à barres des rechutes par heure de la journée.</string>
+    <string name="cd_relapses_by_day_chart">Graphique à barres des rechutes par jour de la semaine.</string>
+    <string name="open_app">Ouvrir AYIK</string>
+
+    <!-- Widget config -->
+    <string name="select_habit">Sélectionner l\'habitude</string>
+    <string name="no_habits_for_widget">Aucune habitude suivie. Ajoutez-en une dans l\'application d\'abord.</string>
+
+    <!-- Widget update interval formatting -->
+    <string name="interval_minutes">%1$d min</string>
+    <string name="interval_one_hour">1 heure</string>
+    <string name="interval_hours">%1$d heures</string>
+
+    <!-- Milestone notification -->
+    <string name="notification_channel_milestones">Jalons atteints</string>
+    <string name="notification_channel_milestones_desc">Notifications pour les jalons atteints</string>
+    <string name="milestone_notification_title">%1$s %2$s!</string>
+    <string name="milestone_notification_text">%1$s — Vous avez atteint un nouveau jalon !</string>
+
+    <!-- Theme -->
+    <string name="theme">Thème</string>
+    <string name="theme_system">Suivre le système</string>
+    <string name="theme_light">Clair</string>
+    <string name="theme_dark">Sombre</string>
+    <string name="theme_amoled">Noir AMOLED</string>
+    <string name="dynamic_color">Couleur dynamique</string>
+    <string name="dynamic_color_desc">Utilisez les couleurs de votre fond d\'écran (Android 12+)</string>
+    <string name="security_hide_recents">Masquer le contenu dans les récents</string>
+    <string name="security_hide_recents_desc">Bloque les captures d\'écran et masque l\'application dans la liste des récents</string>
+
+    <!-- Data backup / restore -->
+    <string name="data">Données</string>
+    <string name="export_data">Exporter les données</string>
+    <string name="export_data_desc">Enregistrez tous les suivis et l\'historique dans un fichier</string>
+    <string name="import_data">Importer les données</string>
+    <string name="import_data_desc">Restaurez les suivis et l\'historique depuis un fichier</string>
+    <string name="export_success">Données exportées</string>
+    <string name="export_failed">Échec de l\'exportation</string>
+    <string name="import_success">Données importées</string>
+    <string name="import_failed">Échec de l\'importation — fichier non reconnu</string>
+    <string name="import_confirm_title">Importer les données ?</string>
+    <string name="import_confirm_desc">Cela ajoute les suivis du fichier à vos données existantes. Continuer ?</string>
+
+    <!-- Lock attempt throttling -->
+    <string name="too_many_attempts">Trop de tentatives. Réessayez dans %1$d s.</string>
+
+    <!-- Onboarding / disclaimer acknowledgment -->
+    <string name="onboarding_welcome_title">Bienvenue dans AYIK</string>
+    <string name="onboarding_welcome_body">AYIK est un outil privé et local pour suivre le temps écoulé depuis la dernière occurrence d\'une habitude. Créez des suivis, enregistrez les occurrences et observez vos progrès.</string>
+    <string name="onboarding_privacy_title">Vos données restent sur votre appareil</string>
+    <string name="onboarding_privacy_body">Tout ce que vous suivez est stocké localement sur cet appareil et n\'est ni collecté ni envoyé nulle part. Vous pouvez verrouiller l\'application et exporter vos données à tout moment.</string>
+    <string name="onboarding_disclaimer_title">Important : pas un avis médical</string>
+    <string name="onboarding_disclaimer_ack">Je comprends qu\'AYIK est un outil de suivi personnel et ne fournit pas d\'avis médical, et que je dois consulter un professionnel de santé qualifié si j\'ai besoin d\'aide.</string>
+    <string name="i_understand">Je comprends</string>
+    <string name="next">Suivant</string>
+    <string name="get_started">Commencer</string>
+
+    <!-- Help / crisis resources -->
+    <string name="help_resources">Aide et ressources</string>
+    <string name="help_resources_desc">Soutien professionnel et de crise</string>
+    <string name="help_resources_intro">AYIK ne remplace pas des soins professionnels. Si vous avez besoin d\'aide, veuillez contacter un médecin ou l\'un des services ci-dessous.</string>
+    <string name="help_find_help_title">Trouver un professionnel de santé</string>
+    <string name="help_find_help_desc">Parlez à un médecin ou à un professionnel de santé qualifié près de chez vous.</string>
+    <string name="help_intl_title">Lignes de crise internationales (findahelpline.com)</string>
+    <string name="help_intl_desc">Un annuaire de lignes d\'assistance gratuites et confidentielles dans le monde entier.</string>
+    <string name="help_who_title">Organisation mondiale de la santé</string>
+    <string name="help_who_desc">Informations sur les sujets et services de santé.</string>
+    <string name="help_emergency_note">Si vous êtes en danger immédiat, contactez immédiatement votre numéro d\'urgence local.</string>
+
+    <!-- About / legal -->
+    <string name="privacy_policy">Politique de confidentialité</string>
+    <string name="terms_of_use">Conditions d\'utilisation</string>
+    <string name="open_source_licenses">Licences open source</string>
+    <string name="source_code">Code source</string>
+    <string name="source_code_desc">AYIK est un logiciel libre (GPL v3). Voir le code source.</string>
+    <string name="version">Version</string>
 </resources>

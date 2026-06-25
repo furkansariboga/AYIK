@@ -89,13 +89,9 @@
     <string name="about">Hakkında</string>
     <string name="about_disclaimer">AYIK bir öz-takip aracıdır ve tıbbi tavsiye, teşhis veya tedavi sağlamaz. Bir sağlık durumu veya bağımlılıkla ilgili sorularınız için her zaman bir hekim veya nitelikli sağlık uzmanının tavsiyesine başvurun.</string>
     <string name="about_disclaimer_2">Bu uygulama yalnızca bilgilendirme ve motivasyon amaçlı sunulmuştur. Profesyonel tıbbi tavsiye, teşhis veya tedavinin yerini TUTMAZ. Yazılım \"olduğu gibi\" sunulmaktadır, herhangi bir garanti verilmez.</string>
-    <string name="widget_counter_small">AYIK Sayaç (Küçük)</string>
-    <string name="widget_counter_medium">AYIK Sayaç</string>
     <string name="widget_heatmap_small">AYIK Harita (Küçük)</string>
     <string name="widget_heatmap_medium">AYIK Harita</string>
     <string name="widget_heatmap_large">AYIK Harita (Büyük)</string>
-    <string name="widget_counter_small_desc">Seri sayacını gösterir</string>
-    <string name="widget_counter_medium_desc">Alışkanlık adı ve seri sayacını gösterir</string>
     <string name="widget_heatmap_small_desc">Mini harita ile sayaç gösterir</string>
     <string name="widget_heatmap_medium_desc">8 haftalık harita ile sayaç gösterir</string>
     <string name="widget_heatmap_large_desc">12 haftalık harita ile sayaç gösterir</string>
@@ -108,4 +104,128 @@
     <string name="milestone_months">%1$d Ay</string>
     <string name="milestone_one_year">1 Yıl</string>
     <string name="milestone_years">%1$d Yıl</string>
+
+    <!-- ===== Remaining UI strings (translated) ===== -->
+
+    <!-- Widget Settings -->
+    <string name="widget_update_interval">Widget Güncelleme Aralığı</string>
+    <string name="battery_warning_title">Pil Tüketimi Uyarısı</string>
+    <string name="battery_warning_desc">1, 5 veya 10 dakikalık bir aralık seçmek AlarmManager kullanır ve pil tüketimini önemli ölçüde artırır. Android bu kesin alarmları kısıtlayabilir. Devam etmek istediğinizden emin misiniz?</string>
+    <string name="proceed">Devam Et</string>
+
+    <!-- Next milestone -->
+    <string name="next_milestone">Sonraki kilometre taşı</string>
+    <string name="milestone_in_days">%1$d gün içinde</string>
+    <string name="milestone_today">bugün</string>
+
+    <!-- Relapse / rest token time + undo -->
+    <string name="when_did_it_happen">Ne zaman oldu?</string>
+    <string name="now">Şimdi</string>
+    <string name="custom_time">Özel zaman…</string>
+    <string name="undo">Geri al</string>
+    <string name="relapse_undone">Nüks geri alındı</string>
+    <string name="delete_entry">Kaydı sil</string>
+    <string name="confirm_delete_relapse">Bu nüks kaydı silinsin mi? Seri yeniden hesaplanacak.</string>
+    <string name="confirm_delete_rest_token">Bu kayıt silinsin mi?</string>
+
+    <!-- Relapse triggers -->
+    <string name="trigger_stress">Stres</string>
+    <string name="trigger_boredom">Can sıkıntısı</string>
+    <string name="trigger_social">Sosyal</string>
+    <string name="trigger_loneliness">Yalnızlık</string>
+    <string name="trigger_celebration">Kutlama</string>
+    <string name="trigger_other">Diğer</string>
+
+    <!-- Selection / sort / bulk delete -->
+    <string name="selected_count">%1$d seçildi</string>
+    <string name="delete_selected">Seçilenleri sil</string>
+    <string name="confirm_bulk_delete">%1$d takipçi silinsin mi? Tüm verileri kalıcı olarak silinecek.</string>
+    <string name="sort">Sırala</string>
+    <string name="sort_recent_relapse">En son etkinlik</string>
+    <string name="sort_name">Ad (A–Z)</string>
+    <string name="sort_longest_streak">En uzun mevcut seri</string>
+    <string name="sort_created">Oluşturulma tarihi</string>
+
+    <!-- Heatmap legend / accessibility -->
+    <string name="legend_clean">Temiz</string>
+    <string name="legend_relapse">Nüks</string>
+    <string name="legend_difficult">Zor</string>
+    <string name="legend_paused">Duraklatıldı</string>
+    <string name="cd_activity_heatmap">Aktivite haritası: oluşturulmadan bu yana %1$d temiz gün, %2$d nüks, %3$d işaretli gün.</string>
+    <string name="cd_relapses_by_hour_chart">Günün saatine göre nüksleri gösteren çubuk grafik.</string>
+    <string name="cd_relapses_by_day_chart">Haftanın gününe göre nüksleri gösteren çubuk grafik.</string>
+    <string name="open_app">AYIK\'ı aç</string>
+
+    <!-- Widget config -->
+    <string name="select_habit">Alışkanlık Seç</string>
+    <string name="no_habits_for_widget">Henüz takip edilen alışkanlık yok. Önce uygulamada bir tane ekleyin.</string>
+
+    <!-- Widget update interval formatting -->
+    <string name="interval_minutes">%1$d dk</string>
+    <string name="interval_one_hour">1 saat</string>
+    <string name="interval_hours">%1$d saat</string>
+
+    <!-- Milestone notification -->
+    <string name="notification_channel_milestones">Kilometre Taşı Başarıları</string>
+    <string name="notification_channel_milestones_desc">Kilometre taşı başarıları için bildirimler</string>
+    <string name="milestone_notification_title">%1$s %2$s!</string>
+    <string name="milestone_notification_text">%1$s — Yeni bir kilometre taşına ulaştınız!</string>
+
+    <!-- Theme -->
+    <string name="theme">Tema</string>
+    <string name="theme_system">Sistemi izle</string>
+    <string name="theme_light">Açık</string>
+    <string name="theme_dark">Koyu</string>
+    <string name="theme_amoled">AMOLED siyah</string>
+    <string name="dynamic_color">Dinamik renk</string>
+    <string name="dynamic_color_desc">Duvar kâğıdınızın renklerini kullanın (Android 12+)</string>
+    <string name="security_hide_recents">İçeriği son uygulamalarda gizle</string>
+    <string name="security_hide_recents_desc">Ekran görüntülerini engeller ve uygulamayı son uygulamalar listesinde gizler</string>
+
+    <!-- Data backup / restore -->
+    <string name="data">Veri</string>
+    <string name="export_data">Verileri dışa aktar</string>
+    <string name="export_data_desc">Tüm takipçileri ve geçmişi bir dosyaya kaydet</string>
+    <string name="import_data">Verileri içe aktar</string>
+    <string name="import_data_desc">Takipçileri ve geçmişi bir dosyadan geri yükle</string>
+    <string name="export_success">Veriler dışa aktarıldı</string>
+    <string name="export_failed">Dışa aktarma başarısız</string>
+    <string name="import_success">Veriler içe aktarıldı</string>
+    <string name="import_failed">İçe aktarma başarısız — dosya tanınmadı</string>
+    <string name="import_confirm_title">Veriler içe aktarılsın mı?</string>
+    <string name="import_confirm_desc">Bu, dosyadaki takipçileri mevcut verilerinize ekler. Devam edilsin mi?</string>
+
+    <!-- Lock attempt throttling -->
+    <string name="too_many_attempts">Çok fazla deneme. %1$d sn sonra tekrar deneyin.</string>
+
+    <!-- Onboarding / disclaimer acknowledgment -->
+    <string name="onboarding_welcome_title">AYIK\'a hoş geldiniz</string>
+    <string name="onboarding_welcome_body">AYIK, bir alışkanlığın son gerçekleşmesinden bu yana geçen zamanı takip etmek için gizli, cihaz üzerinde çalışan bir araçtır. Takipçiler oluşturun, gerçekleşmeleri kaydedin ve ilerlemenizi izleyin.</string>
+    <string name="onboarding_privacy_title">Verileriniz cihazınızda kalır</string>
+    <string name="onboarding_privacy_body">Takip ettiğiniz her şey bu cihazda yerel olarak saklanır; toplanmaz veya hiçbir yere gönderilmez. Uygulamayı istediğiniz zaman kilitleyebilir ve verilerinizi dışa aktarabilirsiniz.</string>
+    <string name="onboarding_disclaimer_title">Önemli: tıbbi tavsiye değildir</string>
+    <string name="onboarding_disclaimer_ack">AYIK\'ın bir öz-takip aracı olduğunu ve tıbbi tavsiye sağlamadığını, yardıma ihtiyacım olursa nitelikli bir sağlık uzmanına danışmam gerektiğini anlıyorum.</string>
+    <string name="i_understand">Anlıyorum</string>
+    <string name="next">İleri</string>
+    <string name="get_started">Başla</string>
+
+    <!-- Help / crisis resources -->
+    <string name="help_resources">Yardım ve kaynaklar</string>
+    <string name="help_resources_desc">Profesyonel ve kriz desteği</string>
+    <string name="help_resources_intro">AYIK profesyonel bakımın yerini tutmaz. Yardıma ihtiyacınız varsa lütfen bir doktora veya aşağıdaki hizmetlerden birine başvurun.</string>
+    <string name="help_find_help_title">Bir sağlık uzmanı bulun</string>
+    <string name="help_find_help_desc">Bölgenizdeki bir doktor veya nitelikli sağlık uzmanıyla konuşun.</string>
+    <string name="help_intl_title">Uluslararası kriz hatları (findahelpline.com)</string>
+    <string name="help_intl_desc">Dünya çapında ücretsiz, gizli destek hatları dizini.</string>
+    <string name="help_who_title">Dünya Sağlık Örgütü</string>
+    <string name="help_who_desc">Sağlık konuları ve hizmetleri hakkında bilgi.</string>
+    <string name="help_emergency_note">Ani bir tehlike içindeyseniz, hemen yerel acil durum numaranızı arayın.</string>
+
+    <!-- About / legal -->
+    <string name="privacy_policy">Gizlilik politikası</string>
+    <string name="terms_of_use">Kullanım koşulları</string>
+    <string name="open_source_licenses">Açık kaynak lisansları</string>
+    <string name="source_code">Kaynak kodu</string>
+    <string name="source_code_desc">AYIK özgür yazılımdır (GPL v3). Kaynağı görüntüleyin.</string>
+    <string name="version">Sürüm</string>
 </resources>

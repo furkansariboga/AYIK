@@ -88,13 +88,9 @@
     <string name="about">সম্পর্কে</string>
     <string name="about_disclaimer">AYIK একটি স্ব-ট্র্যাকিং টুল এবং চিকিৎসা পরামর্শ, রোগ নির্ণয় বা চিকিৎসা প্রদান করে না। সর্বদা একজন যোগ্য চিকিৎসকের পরামর্শ নিন।</string>
     <string name="about_disclaimer_2">এই অ্যাপটি শুধুমাত্র তথ্যমূলক ও অনুপ্রেরণামূলক উদ্দেশ্যে প্রদান করা হয়েছে। পেশাদার চিকিৎসা পরামর্শের বিকল্প নয়। সফটওয়্যারটি \"যেমন আছে\" প্রদান করা হয়েছে।</string>
-    <string name="widget_counter_small">AYIK গণক (ছোট)</string>
-    <string name="widget_counter_medium">AYIK গণক</string>
     <string name="widget_heatmap_small">AYIK মানচিত্র (ছোট)</string>
     <string name="widget_heatmap_medium">AYIK মানচিত্র</string>
     <string name="widget_heatmap_large">AYIK মানচিত্র (বড়)</string>
-    <string name="widget_counter_small_desc">ধারা গণক দেখায়</string>
-    <string name="widget_counter_medium_desc">নাম এবং গণক দেখায়</string>
     <string name="widget_heatmap_small_desc">মিনি মানচিত্র সহ গণক</string>
     <string name="widget_heatmap_medium_desc">৮ সপ্তাহের মানচিত্র সহ গণক</string>
     <string name="widget_heatmap_large_desc">১২ সপ্তাহের মানচিত্র সহ গণক</string>
@@ -107,4 +103,128 @@
     <string name="milestone_months">%1$d মাস</string>
     <string name="milestone_one_year">১ বছর</string>
     <string name="milestone_years">%1$d বছর</string>
+
+    <!-- ===== Remaining UI strings (translated) ===== -->
+
+    <!-- Widget Settings -->
+    <string name="widget_update_interval">উইজেট আপডেট ব্যবধান</string>
+    <string name="battery_warning_title">ব্যাটারি খরচ সতর্কতা</string>
+    <string name="battery_warning_desc">১, ৫ বা ১০ মিনিটের ব্যবধান নির্বাচন করলে AlarmManager ব্যবহৃত হয় এবং ব্যাটারি খরচ উল্লেখযোগ্যভাবে বাড়বে। Android এই নির্দিষ্ট অ্যালার্মগুলো সীমিতও করতে পারে। আপনি কি নিশ্চিত যে এগিয়ে যেতে চান?</string>
+    <string name="proceed">এগিয়ে যান</string>
+
+    <!-- Next milestone -->
+    <string name="next_milestone">পরবর্তী মাইলফলক</string>
+    <string name="milestone_in_days">%1$d দিনে</string>
+    <string name="milestone_today">আজ</string>
+
+    <!-- Relapse / rest token time + undo -->
+    <string name="when_did_it_happen">এটি কখন ঘটেছিল?</string>
+    <string name="now">এখন</string>
+    <string name="custom_time">কাস্টম সময়…</string>
+    <string name="undo">পূর্বাবস্থা</string>
+    <string name="relapse_undone">পতন পূর্বাবস্থায় ফেরানো হয়েছে</string>
+    <string name="delete_entry">এন্ট্রি মুছুন</string>
+    <string name="confirm_delete_relapse">এই পতন মুছবেন? ধারা পুনরায় গণনা করা হবে।</string>
+    <string name="confirm_delete_rest_token">এই এন্ট্রি মুছবেন?</string>
+
+    <!-- Relapse triggers -->
+    <string name="trigger_stress">চাপ</string>
+    <string name="trigger_boredom">একঘেয়েমি</string>
+    <string name="trigger_social">সামাজিক</string>
+    <string name="trigger_loneliness">একাকীত্ব</string>
+    <string name="trigger_celebration">উদযাপন</string>
+    <string name="trigger_other">অন্যান্য</string>
+
+    <!-- Selection / sort / bulk delete -->
+    <string name="selected_count">%1$d নির্বাচিত</string>
+    <string name="delete_selected">নির্বাচিত মুছুন</string>
+    <string name="confirm_bulk_delete">%1$dটি ট্র্যাকার মুছবেন? এদের সমস্ত ডেটা স্থায়ীভাবে হারিয়ে যাবে।</string>
+    <string name="sort">সাজান</string>
+    <string name="sort_recent_relapse">সাম্প্রতিকতম কার্যকলাপ</string>
+    <string name="sort_name">নাম (A–Z)</string>
+    <string name="sort_longest_streak">দীর্ঘতম বর্তমান ধারা</string>
+    <string name="sort_created">তৈরির তারিখ</string>
+
+    <!-- Heatmap legend / accessibility -->
+    <string name="legend_clean">পরিচ্ছন্ন</string>
+    <string name="legend_relapse">পতন</string>
+    <string name="legend_difficult">কঠিন</string>
+    <string name="legend_paused">বিরতি</string>
+    <string name="cd_activity_heatmap">কার্যকলাপ মানচিত্র: তৈরির পর থেকে %1$d পরিচ্ছন্ন দিন, %2$d পতন, %3$d চিহ্নিত দিন।</string>
+    <string name="cd_relapses_by_hour_chart">দিনের ঘণ্টা অনুযায়ী পতনের বার চার্ট।</string>
+    <string name="cd_relapses_by_day_chart">সপ্তাহের দিন অনুযায়ী পতনের বার চার্ট।</string>
+    <string name="open_app">AYIK খুলুন</string>
+
+    <!-- Widget config -->
+    <string name="select_habit">অভ্যাস নির্বাচন করুন</string>
+    <string name="no_habits_for_widget">এখনো কোনো অভ্যাস ট্র্যাক করা হয়নি। প্রথমে অ্যাপে একটি যোগ করুন।</string>
+
+    <!-- Widget update interval formatting -->
+    <string name="interval_minutes">%1$d মিনিট</string>
+    <string name="interval_one_hour">১ ঘণ্টা</string>
+    <string name="interval_hours">%1$d ঘণ্টা</string>
+
+    <!-- Milestone notification -->
+    <string name="notification_channel_milestones">মাইলফলক অর্জন</string>
+    <string name="notification_channel_milestones_desc">মাইলফলক অর্জনের জন্য বিজ্ঞপ্তি</string>
+    <string name="milestone_notification_title">%1$s %2$s!</string>
+    <string name="milestone_notification_text">%1$s — আপনি একটি নতুন মাইলফলকে পৌঁছেছেন!</string>
+
+    <!-- Theme -->
+    <string name="theme">থিম</string>
+    <string name="theme_system">সিস্টেম অনুসরণ করুন</string>
+    <string name="theme_light">হালকা</string>
+    <string name="theme_dark">গাঢ়</string>
+    <string name="theme_amoled">AMOLED কালো</string>
+    <string name="dynamic_color">ডায়নামিক রঙ</string>
+    <string name="dynamic_color_desc">আপনার ওয়ালপেপারের রঙ ব্যবহার করুন (Android 12+)</string>
+    <string name="security_hide_recents">সাম্প্রতিক অ্যাপে কন্টেন্ট লুকান</string>
+    <string name="security_hide_recents_desc">স্ক্রিনশট ব্লক করে এবং সাম্প্রতিক তালিকায় অ্যাপ লুকায়</string>
+
+    <!-- Data backup / restore -->
+    <string name="data">ডেটা</string>
+    <string name="export_data">ডেটা রপ্তানি করুন</string>
+    <string name="export_data_desc">সমস্ত ট্র্যাকার ও ইতিহাস একটি ফাইলে সংরক্ষণ করুন</string>
+    <string name="import_data">ডেটা আমদানি করুন</string>
+    <string name="import_data_desc">একটি ফাইল থেকে ট্র্যাকার ও ইতিহাস পুনরুদ্ধার করুন</string>
+    <string name="export_success">ডেটা রপ্তানি হয়েছে</string>
+    <string name="export_failed">রপ্তানি ব্যর্থ</string>
+    <string name="import_success">ডেটা আমদানি হয়েছে</string>
+    <string name="import_failed">আমদানি ব্যর্থ — ফাইল চেনা যায়নি</string>
+    <string name="import_confirm_title">ডেটা আমদানি করবেন?</string>
+    <string name="import_confirm_desc">এটি ফাইলের ট্র্যাকারগুলো আপনার বিদ্যমান ডেটায় যোগ করে। চালিয়ে যাবেন?</string>
+
+    <!-- Lock attempt throttling -->
+    <string name="too_many_attempts">অনেক বেশি চেষ্টা। %1$d সেকেন্ড পরে আবার চেষ্টা করুন।</string>
+
+    <!-- Onboarding / disclaimer acknowledgment -->
+    <string name="onboarding_welcome_title">AYIK-তে স্বাগতম</string>
+    <string name="onboarding_welcome_body">AYIK একটি ব্যক্তিগত, ডিভাইসে চলা টুল যা কোনো অভ্যাসের শেষ ঘটনার পর থেকে সময় ট্র্যাক করে। ট্র্যাকার তৈরি করুন, ঘটনা লগ করুন এবং আপনার অগ্রগতি দেখুন।</string>
+    <string name="onboarding_privacy_title">আপনার ডেটা আপনার ডিভাইসে থাকে</string>
+    <string name="onboarding_privacy_body">আপনি যা কিছু ট্র্যাক করেন তা এই ডিভাইসে স্থানীয়ভাবে সংরক্ষিত হয় এবং কোথাও সংগ্রহ বা পাঠানো হয় না। আপনি যেকোনো সময় অ্যাপ লক করতে এবং ডেটা রপ্তানি করতে পারেন।</string>
+    <string name="onboarding_disclaimer_title">গুরুত্বপূর্ণ: চিকিৎসা পরামর্শ নয়</string>
+    <string name="onboarding_disclaimer_ack">আমি বুঝি যে AYIK একটি স্ব-ট্র্যাকিং টুল এবং চিকিৎসা পরামর্শ প্রদান করে না, এবং সাহায্যের প্রয়োজন হলে আমার একজন যোগ্য স্বাস্থ্য পেশাদারের সাথে পরামর্শ করা উচিত।</string>
+    <string name="i_understand">আমি বুঝি</string>
+    <string name="next">পরবর্তী</string>
+    <string name="get_started">শুরু করুন</string>
+
+    <!-- Help / crisis resources -->
+    <string name="help_resources">সাহায্য ও সংস্থান</string>
+    <string name="help_resources_desc">পেশাদার ও সংকট সহায়তা</string>
+    <string name="help_resources_intro">AYIK পেশাদার যত্নের বিকল্প নয়। আপনার সাহায্যের প্রয়োজন হলে অনুগ্রহ করে একজন ডাক্তার বা নিচের সেবাগুলোর একটির সাথে যোগাযোগ করুন।</string>
+    <string name="help_find_help_title">একজন স্বাস্থ্য পেশাদার খুঁজুন</string>
+    <string name="help_find_help_desc">আপনার এলাকায় একজন ডাক্তার বা যোগ্য স্বাস্থ্যসেবা প্রদানকারীর সাথে কথা বলুন।</string>
+    <string name="help_intl_title">আন্তর্জাতিক সংকট লাইন (findahelpline.com)</string>
+    <string name="help_intl_desc">বিশ্বজুড়ে বিনামূল্যের, গোপনীয় সহায়তা লাইনের একটি ডিরেক্টরি।</string>
+    <string name="help_who_title">বিশ্ব স্বাস্থ্য সংস্থা</string>
+    <string name="help_who_desc">স্বাস্থ্য বিষয় ও সেবা সম্পর্কে তথ্য।</string>
+    <string name="help_emergency_note">আপনি যদি তাৎক্ষণিক বিপদে থাকেন, অবিলম্বে আপনার স্থানীয় জরুরি নম্বরে যোগাযোগ করুন।</string>
+
+    <!-- About / legal -->
+    <string name="privacy_policy">গোপনীয়তা নীতি</string>
+    <string name="terms_of_use">ব্যবহারের শর্তাবলী</string>
+    <string name="open_source_licenses">ওপেন-সোর্স লাইসেন্স</string>
+    <string name="source_code">সোর্স কোড</string>
+    <string name="source_code_desc">AYIK একটি মুক্ত সফটওয়্যার (GPL v3)। সোর্স দেখুন।</string>
+    <string name="version">সংস্করণ</string>
 </resources>

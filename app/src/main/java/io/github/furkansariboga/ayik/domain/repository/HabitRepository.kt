@@ -29,17 +29,21 @@ interface HabitRepository {
     suspend fun getHabitByIdSync(id: Int): Habit?
     suspend fun getAllHabitsSync(): List<Habit>
     suspend fun insertHabit(habit: Habit)
+    suspend fun insertHabitReturningId(habit: Habit): Long
     suspend fun updateHabit(habit: Habit)
     suspend fun deleteHabit(habit: Habit)
 
     // Relapse operations
-    suspend fun insertRelapse(relapse: Relapse)
+    suspend fun insertRelapse(relapse: Relapse): Long
+    suspend fun deleteRelapse(relapse: Relapse)
     fun getRelapsesForHabit(habitId: Int): Flow<List<Relapse>>
+    suspend fun getRelapsesForHabitSync(habitId: Int): List<Relapse>
     fun getRelapsesForHabitSince(habitId: Int, sinceTimestamp: Long): Flow<List<Relapse>>
     suspend fun deleteRelapsesForHabit(habitId: Int)
 
     // Rest Token operations
-    suspend fun insertRestToken(restToken: RestToken)
+    suspend fun insertRestToken(restToken: RestToken): Long
+    suspend fun deleteRestToken(restToken: RestToken)
     fun getRestTokensForHabit(habitId: Int): Flow<List<RestToken>>
     fun getRestTokensForHabitBetween(habitId: Int, start: Long, end: Long): Flow<List<RestToken>>
     suspend fun deleteRestTokensForHabit(habitId: Int)

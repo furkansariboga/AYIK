@@ -38,13 +38,29 @@ import io.github.furkansariboga.ayik.presentation.HabitViewModel
 import io.github.furkansariboga.ayik.presentation.components.HeatmapView
 import io.github.furkansariboga.ayik.presentation.components.MilestoneBadge
 import io.github.furkansariboga.ayik.presentation.stats.StatsBottomSheet
+import io.github.furkansariboga.ayik.util.HabitStats
+import io.github.furkansariboga.ayik.util.MilestoneUtils
 import io.github.furkansariboga.ayik.util.TimeUtils
+import io.github.furkansariboga.ayik.util.Triggers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
+import java.text.SimpleDateFormat
+import java.util.Calendar
+import java.util.Date
+import java.util.Locale
 import java.util.concurrent.TimeUnit
+
+private enum class SortOption(val labelRes: Int) {
+    RECENT(R.string.sort_recent_relapse),
+    NAME(R.string.sort_name),
+    STREAK(R.string.sort_longest_streak),
+    CREATED(R.string.sort_created)
+}
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEditClick: (Int) -> Unit) {
+    val context = LocalContext.current
     val habits by viewModel.habits.collectAsState()
     var selectedHabits by remember { mutableStateOf(setOf<Habit>()) }
     val isSelectionMode = selectedHabits.isNotEmpty()
@@ -53,16 +69,46 @@ fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEd
     var relapsesList by remember { mutableStateOf<List<Relapse>>(emptyList()) }
     var restTokensList by remember { mutableStateOf<List<RestToken>>(emptyList()) }
     var milestonesList by remember { mutableStateOf<List<Milestone>>(emptyList()) }
-    // Rest token dialog
     var habitForRestToken by remember { mutableStateOf<Habit?>(null) }
-    // Relapse journal state
+    var showBulkDeleteConfirm by remember { mutableStateOf(false) }
+    var sortOption by remember { mutableStateOf(SortOption.RECENT) }
+
+    // Relapse dialog state
     var relapseJournalNote by remember { mutableStateOf("") }
     var relapseSelectedTrigger by remember { mutableStateOf("") }
+    var relapseTimestamp by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    // Rest token dialog state
+    var restTokenTimestamp by remember { mutableLongStateOf(System.currentTimeMillis()) }
+
+    // A single date+time picker flow shared by both dialogs (1.3).
+    var pickerCallback by remember { mutableStateOf<((Long) -> Unit)?>(null) }
+    var pickerInitialMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var pickedDateMillis by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    var showPickerDate by remember { mutableStateOf(false) }
+    var showPickerTime by remember { mutableStateOf(false) }
+
+    val sdf = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }
+
+    // One ticker for the whole screen instead of one per card (6.1).
+    var currentTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
+    LaunchedEffect(Unit) { while (true) { currentTime = System.currentTimeMillis(); delay(1000) } }
 
     val snackbarHostState = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
     val relapseRecordedText = stringResource(R.string.relapse_recorded)
+    val undoText = stringResource(R.string.undo)
+    val relapseUndoneText = stringResource(R.string.relapse_undone)
 
     BackHandler(enabled = isSelectionMode) { selectedHabits = emptySet() }
+
+    val sortedHabits = remember(habits, sortOption, currentTime) {
+        when (sortOption) {
+            SortOption.RECENT -> habits.sortedByDescending { it.lastOccurrenceTimestamp }
+            SortOption.NAME -> habits.sortedBy { it.name.lowercase() }
+            SortOption.STREAK -> habits.sortedBy { it.lastOccurrenceTimestamp } // oldest occurrence = longest streak
+            SortOption.CREATED -> habits.sortedByDescending { it.createdTimestamp }
+        }
+    }
 
     // Collect relapses/rest tokens/milestones when stats sheet is shown
     habitForStats?.let { habit ->
@@ -86,9 +132,9 @@ fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEd
         Column(modifier = Modifier.fillMaxSize()) {
             AnimatedVisibility(visible = isSelectionMode, enter = slideInVertically() + fadeIn(), exit = slideOutVertically() + fadeOut()) {
                 TopAppBar(
-                    title = { Text("${selectedHabits.size} selected") },
-                    navigationIcon = { IconButton(onClick = { selectedHabits = emptySet() }) { Icon(Icons.Default.Close, null) } },
-                    actions = { IconButton(onClick = { selectedHabits.forEach { viewModel.deleteHabit(it) }; selectedHabits = emptySet() }) { Icon(Icons.Default.Delete, null) } }
+                    title = { Text(stringResource(R.string.selected_count, selectedHabits.size)) },
+                    navigationIcon = { IconButton(onClick = { selectedHabits = emptySet() }) { Icon(Icons.Default.Close, stringResource(R.string.cancel)) } },
+                    actions = { IconButton(onClick = { showBulkDeleteConfirm = true }) { Icon(Icons.Default.Delete, stringResource(R.string.delete_selected)) } }
                 )
             }
 
@@ -102,16 +148,20 @@ fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEd
                 }
             } else {
                 LazyColumn(modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                    items(habits, key = { it.id }) { habit ->
+                    if (!isSelectionMode && habits.size > 1) {
+                        item { SortRow(sortOption = sortOption, onSortSelected = { sortOption = it }) }
+                    }
+                    items(sortedHabits, key = { it.id }) { habit ->
                         HabitItem(
-                            habit = habit, viewModel = viewModel, isSelected = selectedHabits.contains(habit),
+                            habit = habit, viewModel = viewModel, currentTime = currentTime,
+                            isSelected = selectedHabits.contains(habit),
                             isSelectionMode = isSelectionMode,
                             onLongClick = { selectedHabits = if (selectedHabits.contains(habit)) selectedHabits - habit else selectedHabits + habit },
                             onClick = { if (isSelectionMode) { selectedHabits = if (selectedHabits.contains(habit)) selectedHabits - habit else selectedHabits + habit } },
                             onEditClick = { onEditClick(habit.id) },
-                            onRelapseClick = { habitToRelapse = habit },
+                            onRelapseClick = { habitToRelapse = habit; relapseTimestamp = System.currentTimeMillis(); relapseJournalNote = ""; relapseSelectedTrigger = "" },
                             onStatsClick = { habitForStats = habit },
-                            onRestTokenClick = { habitForRestToken = habit },
+                            onRestTokenClick = { habitForRestToken = habit; restTokenTimestamp = System.currentTimeMillis() },
                             modifier = Modifier.animateItem(fadeInSpec = tween(300), fadeOutSpec = tween(300), placementSpec = spring(Spring.DampingRatioMediumBouncy, Spring.StiffnessLow))
                         )
                     }
@@ -125,16 +175,21 @@ fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEd
         SnackbarHost(hostState = snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter))
     }
 
-    // Relapse confirmation dialog with journal
+    // Relapse confirmation dialog with journal + time
     habitToRelapse?.let { habit ->
         AlertDialog(
-            onDismissRequest = { habitToRelapse = null; relapseJournalNote = ""; relapseSelectedTrigger = "" },
+            onDismissRequest = { habitToRelapse = null },
             icon = { Icon(Icons.Default.Refresh, null, tint = MaterialTheme.colorScheme.error) },
             title = { Text(stringResource(R.string.relapse), fontWeight = FontWeight.Bold) },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.confirm_relapse))
                     HorizontalDivider()
+                    WhenRow(timestampMillis = relapseTimestamp, formatted = sdf.format(Date(relapseTimestamp))) {
+                        pickerInitialMillis = relapseTimestamp
+                        pickerCallback = { relapseTimestamp = it }
+                        showPickerDate = true
+                    }
                     Text(stringResource(R.string.relapse_journal_prompt), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     OutlinedTextField(
                         value = relapseJournalNote, onValueChange = { relapseJournalNote = it },
@@ -142,13 +197,12 @@ fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEd
                         modifier = Modifier.fillMaxWidth(), minLines = 2, maxLines = 4
                     )
                     Text(stringResource(R.string.trigger_optional), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                    val triggers = listOf("Stress", "Boredom", "Social", "Loneliness", "Celebration", "Other")
                     Row(modifier = Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        triggers.forEach { trigger ->
+                        Triggers.all.forEach { (key, labelRes) ->
                             FilterChip(
-                                selected = relapseSelectedTrigger == trigger,
-                                onClick = { relapseSelectedTrigger = if (relapseSelectedTrigger == trigger) "" else trigger },
-                                label = { Text(trigger, style = MaterialTheme.typography.labelSmall) }
+                                selected = relapseSelectedTrigger == key,
+                                onClick = { relapseSelectedTrigger = if (relapseSelectedTrigger == key) "" else key },
+                                label = { Text(stringResource(labelRes), style = MaterialTheme.typography.labelSmall) }
                             )
                         }
                     }
@@ -156,18 +210,25 @@ fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEd
             },
             confirmButton = {
                 Button(onClick = {
-                    viewModel.addRelapse(habit, relapseJournalNote, relapseSelectedTrigger)
-                    habitToRelapse = null; relapseJournalNote = ""; relapseSelectedTrigger = ""
+                    viewModel.addRelapse(habit, relapseTimestamp, relapseJournalNote, relapseSelectedTrigger)
+                    habitToRelapse = null
+                    scope.launch {
+                        val result = snackbarHostState.showSnackbar(message = relapseRecordedText, actionLabel = undoText, duration = SnackbarDuration.Short)
+                        if (result == SnackbarResult.ActionPerformed) {
+                            viewModel.undoLastRelapse()
+                            snackbarHostState.showSnackbar(relapseUndoneText)
+                        }
+                    }
                 }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.confirm)) }
             },
-            dismissButton = { OutlinedButton(onClick = { habitToRelapse = null; relapseJournalNote = ""; relapseSelectedTrigger = "" }) { Text(stringResource(R.string.cancel)) } }
+            dismissButton = { OutlinedButton(onClick = { habitToRelapse = null }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 
     // Rest Token dialog
     habitForRestToken?.let { habit ->
         var restNote by remember { mutableStateOf("") }
-        var restType by remember { mutableStateOf("DIFFICULT") }
+        var restType by remember { mutableStateOf(RestToken.TYPE_DIFFICULT) }
         AlertDialog(
             onDismissRequest = { habitForRestToken = null },
             icon = { Icon(Icons.Default.Add, null, tint = MaterialTheme.colorScheme.tertiary) },
@@ -175,36 +236,133 @@ fun DashboardScreen(viewModel: HabitViewModel, onAddEntryClick: () -> Unit, onEd
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                     Text(stringResource(R.string.rest_token_desc), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    WhenRow(timestampMillis = restTokenTimestamp, formatted = sdf.format(Date(restTokenTimestamp))) {
+                        pickerInitialMillis = restTokenTimestamp
+                        pickerCallback = { restTokenTimestamp = it }
+                        showPickerDate = true
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        FilterChip(selected = restType == "DIFFICULT", onClick = { restType = "DIFFICULT" }, label = { Text(stringResource(R.string.difficult)) })
-                        FilterChip(selected = restType == "PAUSED", onClick = { restType = "PAUSED" }, label = { Text(stringResource(R.string.paused)) })
+                        FilterChip(selected = restType == RestToken.TYPE_DIFFICULT, onClick = { restType = RestToken.TYPE_DIFFICULT }, label = { Text(stringResource(R.string.difficult)) })
+                        FilterChip(selected = restType == RestToken.TYPE_PAUSED, onClick = { restType = RestToken.TYPE_PAUSED }, label = { Text(stringResource(R.string.paused)) })
                     }
                     OutlinedTextField(value = restNote, onValueChange = { restNote = it }, label = { Text(stringResource(R.string.note_optional)) }, modifier = Modifier.fillMaxWidth(), maxLines = 3)
                 }
             },
-            confirmButton = { Button(onClick = { viewModel.addRestToken(habit.id, restType, restNote); habitForRestToken = null }) { Text(stringResource(R.string.save)) } },
+            confirmButton = { Button(onClick = { viewModel.addRestToken(habit.id, restType, restNote, restTokenTimestamp); habitForRestToken = null }) { Text(stringResource(R.string.save)) } },
             dismissButton = { OutlinedButton(onClick = { habitForRestToken = null }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+
+    // Bulk delete confirmation (8)
+    if (showBulkDeleteConfirm) {
+        AlertDialog(
+            onDismissRequest = { showBulkDeleteConfirm = false },
+            icon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.delete_selected), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.confirm_bulk_delete, selectedHabits.size)) },
+            confirmButton = {
+                Button(onClick = {
+                    selectedHabits.forEach { viewModel.deleteHabit(it) }
+                    selectedHabits = emptySet(); showBulkDeleteConfirm = false
+                }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { OutlinedButton(onClick = { showBulkDeleteConfirm = false }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+
+    // Shared date → time picker
+    if (showPickerDate) {
+        val dateState = rememberDatePickerState(initialSelectedDateMillis = pickerInitialMillis)
+        DatePickerDialog(
+            onDismissRequest = { showPickerDate = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    pickedDateMillis = dateState.selectedDateMillis ?: pickerInitialMillis
+                    showPickerDate = false; showPickerTime = true
+                }) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = { TextButton(onClick = { showPickerDate = false }) { Text(stringResource(android.R.string.cancel)) } }
+        ) { DatePicker(state = dateState) }
+    }
+    if (showPickerTime) {
+        val initCal = remember(pickerInitialMillis) { Calendar.getInstance().apply { timeInMillis = pickerInitialMillis } }
+        val timeState = rememberTimePickerState(initialHour = initCal.get(Calendar.HOUR_OF_DAY), initialMinute = initCal.get(Calendar.MINUTE))
+        AlertDialog(
+            onDismissRequest = { showPickerTime = false },
+            confirmButton = {
+                TextButton(onClick = {
+                    val cal = Calendar.getInstance().apply {
+                        timeInMillis = pickedDateMillis
+                        set(Calendar.HOUR_OF_DAY, timeState.hour); set(Calendar.MINUTE, timeState.minute)
+                        set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
+                    }
+                    pickerCallback?.invoke(cal.timeInMillis)
+                    showPickerTime = false
+                }) { Text(stringResource(android.R.string.ok)) }
+            },
+            dismissButton = { TextButton(onClick = { showPickerTime = false }) { Text(stringResource(android.R.string.cancel)) } },
+            text = { Column(horizontalAlignment = Alignment.CenterHorizontally) { TimePicker(state = timeState) } }
         )
     }
 
     // Stats bottom sheet
     habitForStats?.let { habit ->
-        StatsBottomSheet(habit = habit, relapses = relapsesList, restTokens = restTokensList, milestones = milestonesList, onDismiss = { habitForStats = null; relapsesList = emptyList(); restTokensList = emptyList(); milestonesList = emptyList() })
+        StatsBottomSheet(
+            habit = habit, relapses = relapsesList, restTokens = restTokensList, milestones = milestonesList,
+            onDeleteRelapse = { viewModel.deleteRelapse(it) },
+            onDeleteRestToken = { viewModel.deleteRestToken(it) },
+            onDismiss = { habitForStats = null; relapsesList = emptyList(); restTokensList = emptyList(); milestonesList = emptyList() }
+        )
+    }
+}
+
+@Composable
+private fun WhenRow(timestampMillis: Long, formatted: String, onEdit: () -> Unit) {
+    Column {
+        Text(stringResource(R.string.when_did_it_happen), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+        Spacer(Modifier.height(4.dp))
+        AssistChip(
+            onClick = onEdit,
+            label = { Text(formatted) },
+            leadingIcon = { Icon(Icons.Default.DateRange, null, Modifier.size(18.dp)) }
+        )
+    }
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+private fun SortRow(sortOption: SortOption, onSortSelected: (SortOption) -> Unit) {
+    var expanded by remember { mutableStateOf(false) }
+    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
+        Box {
+            TextButton(onClick = { expanded = true }) {
+                Text(stringResource(R.string.sort), style = MaterialTheme.typography.labelMedium)
+                Spacer(Modifier.width(2.dp))
+                Text(stringResource(sortOption.labelRes), style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold)
+                Icon(Icons.Default.KeyboardArrowDown, stringResource(R.string.sort), Modifier.size(18.dp))
+            }
+            DropdownMenu(expanded = expanded, onDismissRequest = { expanded = false }) {
+                SortOption.entries.forEach { option ->
+                    DropdownMenuItem(
+                        text = { Text(stringResource(option.labelRes)) },
+                        onClick = { onSortSelected(option); expanded = false },
+                        leadingIcon = { if (option == sortOption) Icon(Icons.Default.Check, null) else Spacer(Modifier.size(24.dp)) }
+                    )
+                }
+            }
+        }
     }
 }
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun HabitItem(
-    habit: Habit, viewModel: HabitViewModel, isSelected: Boolean, isSelectionMode: Boolean,
+    habit: Habit, viewModel: HabitViewModel, currentTime: Long, isSelected: Boolean, isSelectionMode: Boolean,
     onLongClick: () -> Unit, onClick: () -> Unit, onEditClick: () -> Unit,
     onRelapseClick: () -> Unit, onStatsClick: () -> Unit, onRestTokenClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    var currentTime by remember { mutableLongStateOf(System.currentTimeMillis()) }
-    LaunchedEffect(habit.id) { while (true) { currentTime = System.currentTimeMillis(); delay(1000) } }
-
     var isExpanded by remember { mutableStateOf(false) }
     val hasRelapsed = habit.lastOccurrenceTimestamp != habit.createdTimestamp
 
@@ -245,25 +403,24 @@ fun HabitItem(
 
             Spacer(Modifier.height(8.dp))
 
-            // Current streak (since last relapse or creation)
             if (hasRelapsed) {
                 Text(stringResource(R.string.current_streak), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Text(formattedCurrentStreak, style = MaterialTheme.typography.headlineSmall, fontWeight = FontWeight.Medium,
                 color = if (isSelected) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary)
 
-            // Sub-counter: since last relapse (if user has relapsed)
             if (hasRelapsed) {
                 Spacer(Modifier.height(4.dp))
                 Text(stringResource(R.string.total_time_clean), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Text(formattedTotalTime, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
+            val daysSinceStart = HabitStats.cleanDays(currentTime, habit.createdTimestamp)
+
             if (habit.dailyCost > 0) {
                 Spacer(Modifier.height(4.dp))
-                val daysSinceStart = TimeUnit.MILLISECONDS.toDays(currentTime - habit.createdTimestamp).coerceAtLeast(0)
-                val savedAmount = habit.dailyCost * daysSinceStart
-                Text("${stringResource(R.string.total_savings)}: ${String.format(java.util.Locale.getDefault(), "%.2f", savedAmount)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val savedAmount = HabitStats.totalSavings(habit.dailyCost, daysSinceStart)
+                Text("${stringResource(R.string.total_savings)}: ${String.format(Locale.getDefault(), "%.2f", savedAmount)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             // Expanded content
@@ -272,10 +429,8 @@ fun HabitItem(
                 HorizontalDivider()
                 Spacer(Modifier.height(12.dp))
 
-                // Time Reclaimed
                 if (habit.dailyTimeMinutes > 0) {
-                    val daysSinceStart = TimeUnit.MILLISECONDS.toDays(currentTime - habit.createdTimestamp).coerceAtLeast(0)
-                    val totalMinutesReclaimed = habit.dailyTimeMinutes * daysSinceStart
+                    val totalMinutesReclaimed = HabitStats.reclaimedMinutes(habit.dailyTimeMinutes, daysSinceStart)
                     val hoursReclaimed = totalMinutesReclaimed / 60
                     val minsRemaining = totalMinutesReclaimed % 60
                     val timeReclaimedText = if (hoursReclaimed > 0) "${hoursReclaimed}h ${minsRemaining}m" else "${minsRemaining}m"
@@ -292,12 +447,29 @@ fun HabitItem(
                     Spacer(Modifier.height(12.dp))
                 }
 
-                // Heatmap
+                // Next milestone (8)
+                val cleanDaysInt = daysSinceStart.toInt()
+                val nextMilestone = remember(cleanDaysInt) { MilestoneUtils.getNextMilestone(context, cleanDaysInt) }
+                nextMilestone?.let { next ->
+                    val daysLeft = (next.days - cleanDaysInt).coerceAtLeast(0)
+                    val whenText = if (daysLeft <= 0) stringResource(R.string.milestone_today) else stringResource(R.string.milestone_in_days, daysLeft)
+                    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.secondaryContainer), shape = RoundedCornerShape(12.dp)) {
+                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Text(next.emoji, style = MaterialTheme.typography.headlineSmall)
+                            Spacer(Modifier.width(12.dp))
+                            Column {
+                                Text(stringResource(R.string.next_milestone), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                                Text("${next.label} · $whenText", style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                            }
+                        }
+                    }
+                    Spacer(Modifier.height(12.dp))
+                }
+
                 Text(stringResource(R.string.activity_heatmap), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(4.dp))
                 HeatmapView(createdTimestamp = habit.createdTimestamp, relapses = relapses, restTokens = restTokens, modifier = Modifier.fillMaxWidth())
 
-                // Milestones
                 if (milestones.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.milestones), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -310,7 +482,6 @@ fun HabitItem(
 
             Spacer(Modifier.height(12.dp))
 
-            // Action buttons
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 OutlinedButton(onClick = onRelapseClick, modifier = Modifier.weight(1f), colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.error), contentPadding = PaddingValues(horizontal = 8.dp, vertical = 8.dp)) {
                     Icon(Icons.Default.Refresh, null, Modifier.size(16.dp)); Spacer(Modifier.width(4.dp)); Text(stringResource(R.string.relapse), style = MaterialTheme.typography.labelMedium)

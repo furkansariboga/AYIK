@@ -22,17 +22,30 @@ import io.github.furkansariboga.ayik.R
 import java.util.concurrent.TimeUnit
 
 object TimeUtils {
-    fun formatElapsedTime(context: Context, millis: Long): String {
-        val days = TimeUnit.MILLISECONDS.toDays(millis)
-        val hours = TimeUnit.MILLISECONDS.toHours(millis) % 24
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(millis) % 60
-        val seconds = TimeUnit.MILLISECONDS.toSeconds(millis) % 60
+    fun formatElapsedTime(context: Context, millis: Long): String = formatElapsed(
+        millis,
+        daySuffix = context.getString(R.string.days),
+        hourSuffix = context.getString(R.string.hours),
+        minuteSuffix = context.getString(R.string.minutes),
+        secondSuffix = context.getString(R.string.seconds)
+    )
+
+    /**
+     * Pure, Context-free formatter so it is unit-testable (7.1). Negative durations (which
+     * can occur with future timestamps after past-time logging, 1.3) are clamped to zero.
+     */
+    fun formatElapsed(millis: Long, daySuffix: String, hourSuffix: String, minuteSuffix: String, secondSuffix: String): String {
+        val safe = millis.coerceAtLeast(0)
+        val days = TimeUnit.MILLISECONDS.toDays(safe)
+        val hours = TimeUnit.MILLISECONDS.toHours(safe) % 24
+        val minutes = TimeUnit.MILLISECONDS.toMinutes(safe) % 60
+        val seconds = TimeUnit.MILLISECONDS.toSeconds(safe) % 60
 
         return StringBuilder().apply {
-            if (days > 0) append("${days}${context.getString(R.string.days)} ")
-            if (hours > 0 || days > 0) append("${hours}${context.getString(R.string.hours)} ")
-            if (minutes > 0 || hours > 0 || days > 0) append("${minutes}${context.getString(R.string.minutes)} ")
-            append("${seconds}${context.getString(R.string.seconds)}")
+            if (days > 0) append("${days}$daySuffix ")
+            if (hours > 0 || days > 0) append("${hours}$hourSuffix ")
+            if (minutes > 0 || hours > 0 || days > 0) append("${minutes}$minuteSuffix ")
+            append("${seconds}$secondSuffix")
         }.toString()
     }
 }

@@ -8,8 +8,9 @@ package io.github.furkansariboga.ayik.widget
 import android.content.Context
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
-import androidx.room.Room
+import dagger.hilt.android.EntryPointAccessors
 import io.github.furkansariboga.ayik.data.local.HabitDatabase
+import io.github.furkansariboga.ayik.di.WidgetEntryPoint
 import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.RestToken
@@ -49,15 +50,12 @@ object WidgetDataHelper {
         return db.habitDao.getRestTokensForHabit(habitId).first()
     }
 
-    private var dbInstance: HabitDatabase? = null
-
-    @Synchronized
+    // Shares the single Hilt-provided HabitDatabase instead of building a second Room
+    // instance against the same file (1.5).
     private fun getDatabase(context: Context): HabitDatabase {
-        return dbInstance ?: Room.databaseBuilder(
+        return EntryPointAccessors.fromApplication(
             context.applicationContext,
-            HabitDatabase::class.java,
-            HabitDatabase.DATABASE_NAME
-        ).addMigrations(HabitDatabase.MIGRATION_1_2, HabitDatabase.MIGRATION_2_3)
-            .build().also { dbInstance = it }
+            WidgetEntryPoint::class.java
+        ).habitDatabase()
     }
 }

@@ -21,10 +21,13 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.domain.model.Relapse
+import java.text.DateFormatSymbols
 import java.util.*
 
 @Composable
@@ -70,9 +73,10 @@ private fun HourChart(relapses: List<Relapse>) {
     val maxCount = hourCounts.maxOrNull()?.coerceAtLeast(1) ?: 1
     val barColor = MaterialTheme.colorScheme.primary
     val bgColor = MaterialTheme.colorScheme.surfaceVariant
+    val chartDesc = stringResource(R.string.cd_relapses_by_hour_chart)
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = chartDesc },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
         shape = RoundedCornerShape(12.dp)
     ) {
@@ -103,7 +107,14 @@ private fun HourChart(relapses: List<Relapse>) {
 
 @Composable
 private fun DayOfWeekChart(relapses: List<Relapse>) {
-    val dayNames = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
+    // Localized short weekday names, Monday-first (3.2).
+    val dayNames = remember {
+        val short = DateFormatSymbols(Locale.getDefault()).shortWeekdays
+        listOf(
+            short[Calendar.MONDAY], short[Calendar.TUESDAY], short[Calendar.WEDNESDAY],
+            short[Calendar.THURSDAY], short[Calendar.FRIDAY], short[Calendar.SATURDAY], short[Calendar.SUNDAY]
+        )
+    }
     val dayCounts = remember(relapses) {
         val counts = IntArray(7)
         relapses.forEach { r ->
@@ -118,9 +129,10 @@ private fun DayOfWeekChart(relapses: List<Relapse>) {
     }
     val maxCount = dayCounts.maxOrNull()?.coerceAtLeast(1) ?: 1
     val barColor = MaterialTheme.colorScheme.error.copy(alpha = 0.8f)
+    val chartDesc = stringResource(R.string.cd_relapses_by_day_chart)
 
     Card(
-        modifier = Modifier.fillMaxWidth(),
+        modifier = Modifier.fillMaxWidth().semantics { contentDescription = chartDesc },
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant.copy(alpha = 0.5f)),
         shape = RoundedCornerShape(12.dp)
     ) {

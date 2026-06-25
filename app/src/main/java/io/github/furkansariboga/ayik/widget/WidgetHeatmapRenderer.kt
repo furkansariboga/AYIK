@@ -29,7 +29,7 @@ object WidgetHeatmapRenderer {
         restTokens.forEach { t ->
             val key = normalizeDay(t.timestamp)
             if (map[key] != DayType.RELAPSE) {
-                map[key] = if (t.type == "PAUSED") DayType.PAUSED else DayType.DIFFICULT
+                map[key] = if (t.type == RestToken.TYPE_PAUSED) DayType.PAUSED else DayType.DIFFICULT
             }
         }
 

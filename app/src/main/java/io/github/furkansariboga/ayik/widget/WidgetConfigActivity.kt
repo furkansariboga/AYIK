@@ -19,10 +19,12 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.datastore.preferences.core.edit
 import androidx.glance.appwidget.updateAll
+import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.ui.theme.AYIKTheme
 import kotlinx.coroutines.launch
@@ -67,10 +69,10 @@ private fun WidgetConfigScreen(context: Context, appWidgetId: Int, onHabitSelect
         habits = WidgetDataHelper.getAllHabits(context)
     }
 
-    Scaffold(topBar = { TopAppBar(title = { Text("Select Habit", fontWeight = FontWeight.SemiBold) }) }) { innerPadding ->
+    Scaffold(topBar = { TopAppBar(title = { Text(stringResource(R.string.select_habit), fontWeight = FontWeight.SemiBold) }) }) { innerPadding ->
         if (habits.isEmpty()) {
             Box(modifier = Modifier.fillMaxSize().padding(innerPadding), contentAlignment = Alignment.Center) {
-                Text("No habits tracked yet. Add one in the app first.")
+                Text(stringResource(R.string.no_habits_for_widget))
             }
         } else {
             LazyColumn(

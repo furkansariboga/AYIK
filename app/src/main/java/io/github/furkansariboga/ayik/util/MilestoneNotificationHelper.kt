@@ -27,16 +27,15 @@ import io.github.furkansariboga.ayik.R
 object MilestoneNotificationHelper {
 
     private const val CHANNEL_ID = "ayik_milestones"
-    private const val CHANNEL_NAME = "Milestone Achievements"
 
     fun createNotificationChannel(context: Context) {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val channel = NotificationChannel(
                 CHANNEL_ID,
-                CHANNEL_NAME,
+                context.getString(R.string.notification_channel_milestones),
                 NotificationManager.IMPORTANCE_DEFAULT
             ).apply {
-                description = "Notifications for milestone achievements"
+                description = context.getString(R.string.notification_channel_milestones_desc)
             }
             val manager = context.getSystemService(NotificationManager::class.java)
             manager.createNotificationChannel(channel)
@@ -54,8 +53,8 @@ object MilestoneNotificationHelper {
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
-            .setContentTitle("$milestoneEmoji $milestoneLabel!")
-            .setContentText("$habitName — You've reached a new milestone!")
+            .setContentTitle(context.getString(R.string.milestone_notification_title, milestoneEmoji, milestoneLabel))
+            .setContentText(context.getString(R.string.milestone_notification_text, habitName))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
             .build()

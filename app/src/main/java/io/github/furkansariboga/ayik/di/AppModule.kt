@@ -18,15 +18,18 @@
 package io.github.furkansariboga.ayik.di
 
 import android.app.Application
+import android.content.Context
 import androidx.room.Room
 import dagger.Module
 import dagger.Provides
 import dagger.hilt.InstallIn
+import dagger.hilt.android.qualifiers.ApplicationContext
 import dagger.hilt.components.SingletonComponent
 import io.github.furkansariboga.ayik.data.local.HabitDao
 import io.github.furkansariboga.ayik.data.local.HabitDatabase
 import io.github.furkansariboga.ayik.data.repository.HabitRepositoryImpl
 import io.github.furkansariboga.ayik.domain.repository.HabitRepository
+import io.github.furkansariboga.ayik.security.SecurityManager
 import javax.inject.Singleton
 
 @Module
@@ -53,5 +56,11 @@ object AppModule {
     @Singleton
     fun provideHabitRepository(dao: HabitDao): HabitRepository {
         return HabitRepositoryImpl(dao)
+    }
+
+    @Provides
+    @Singleton
+    fun provideSecurityManager(@ApplicationContext context: Context): SecurityManager {
+        return SecurityManager(context)
     }
 }

@@ -88,13 +88,9 @@
     <string name="about">關於</string>
     <string name="about_disclaimer">AYIK是一款自我追蹤工具，不提供醫療建議、診斷或治療。請始終諮詢合格的醫療專業人員。</string>
     <string name="about_disclaimer_2">此應用程式僅供資訊和激勵用途。不能替代專業醫療建議。軟體按\"原樣\"提供，不作任何保證。</string>
-    <string name="widget_counter_small">AYIK 計數器（小）</string>
-    <string name="widget_counter_medium">AYIK 計數器</string>
     <string name="widget_heatmap_small">AYIK 熱圖（小）</string>
     <string name="widget_heatmap_medium">AYIK 熱圖</string>
     <string name="widget_heatmap_large">AYIK 熱圖（大）</string>
-    <string name="widget_counter_small_desc">顯示連續計數器</string>
-    <string name="widget_counter_medium_desc">顯示名稱和計數器</string>
     <string name="widget_heatmap_small_desc">帶迷你熱圖的計數器</string>
     <string name="widget_heatmap_medium_desc">帶8週熱圖的計數器</string>
     <string name="widget_heatmap_large_desc">帶12週熱圖的計數器</string>
@@ -107,4 +103,128 @@
     <string name="milestone_months">%1$d 個月</string>
     <string name="milestone_one_year">1 年</string>
     <string name="milestone_years">%1$d 年</string>
+
+    <!-- ===== Remaining UI strings (translated) ===== -->
+
+    <!-- Widget Settings -->
+    <string name="widget_update_interval">小工具更新間隔</string>
+    <string name="battery_warning_title">電池消耗警告</string>
+    <string name="battery_warning_desc">選擇1、5或10分鐘的間隔會使用AlarmManager，並顯著增加電池消耗。Android也可能限制這些精確鬧鐘。確定要繼續嗎？</string>
+    <string name="proceed">繼續</string>
+
+    <!-- Next milestone -->
+    <string name="next_milestone">下一個里程碑</string>
+    <string name="milestone_in_days">%1$d天後</string>
+    <string name="milestone_today">今天</string>
+
+    <!-- Relapse / rest token time + undo -->
+    <string name="when_did_it_happen">什麼時候發生的？</string>
+    <string name="now">現在</string>
+    <string name="custom_time">自訂時間…</string>
+    <string name="undo">復原</string>
+    <string name="relapse_undone">復發已復原</string>
+    <string name="delete_entry">刪除項目</string>
+    <string name="confirm_delete_relapse">刪除此復發記錄嗎？連續記錄將重新計算。</string>
+    <string name="confirm_delete_rest_token">刪除此項目嗎？</string>
+
+    <!-- Relapse triggers -->
+    <string name="trigger_stress">壓力</string>
+    <string name="trigger_boredom">無聊</string>
+    <string name="trigger_social">社交</string>
+    <string name="trigger_loneliness">孤獨</string>
+    <string name="trigger_celebration">慶祝</string>
+    <string name="trigger_other">其他</string>
+
+    <!-- Selection / sort / bulk delete -->
+    <string name="selected_count">已選擇%1$d項</string>
+    <string name="delete_selected">刪除所選</string>
+    <string name="confirm_bulk_delete">刪除%1$d個追蹤器嗎？它們的所有資料將永久遺失。</string>
+    <string name="sort">排序</string>
+    <string name="sort_recent_relapse">最近活動</string>
+    <string name="sort_name">名稱（A–Z）</string>
+    <string name="sort_longest_streak">目前最長連續</string>
+    <string name="sort_created">建立日期</string>
+
+    <!-- Heatmap legend / accessibility -->
+    <string name="legend_clean">清潔</string>
+    <string name="legend_relapse">復發</string>
+    <string name="legend_difficult">困難</string>
+    <string name="legend_paused">暫停</string>
+    <string name="cd_activity_heatmap">活動熱圖：自建立以來%1$d個清潔天、%2$d次復發、%3$d個標記天。</string>
+    <string name="cd_relapses_by_hour_chart">按一天中的小時顯示復發的長條圖。</string>
+    <string name="cd_relapses_by_day_chart">按一週中的星期顯示復發的長條圖。</string>
+    <string name="open_app">開啟AYIK</string>
+
+    <!-- Widget config -->
+    <string name="select_habit">選擇習慣</string>
+    <string name="no_habits_for_widget">尚未追蹤任何習慣。請先在應用程式中新增一個。</string>
+
+    <!-- Widget update interval formatting -->
+    <string name="interval_minutes">%1$d分鐘</string>
+    <string name="interval_one_hour">1小時</string>
+    <string name="interval_hours">%1$d小時</string>
+
+    <!-- Milestone notification -->
+    <string name="notification_channel_milestones">里程碑成就</string>
+    <string name="notification_channel_milestones_desc">里程碑成就通知</string>
+    <string name="milestone_notification_title">%1$s %2$s！</string>
+    <string name="milestone_notification_text">%1$s — 您達成了新的里程碑！</string>
+
+    <!-- Theme -->
+    <string name="theme">主題</string>
+    <string name="theme_system">跟隨系統</string>
+    <string name="theme_light">淺色</string>
+    <string name="theme_dark">深色</string>
+    <string name="theme_amoled">AMOLED純黑</string>
+    <string name="dynamic_color">動態顏色</string>
+    <string name="dynamic_color_desc">使用桌布中的顏色（Android 12+）</string>
+    <string name="security_hide_recents">在最近工作中隱藏內容</string>
+    <string name="security_hide_recents_desc">封鎖螢幕截圖並在最近工作清單中隱藏應用程式</string>
+
+    <!-- Data backup / restore -->
+    <string name="data">資料</string>
+    <string name="export_data">匯出資料</string>
+    <string name="export_data_desc">將所有追蹤器和記錄儲存到檔案</string>
+    <string name="import_data">匯入資料</string>
+    <string name="import_data_desc">從檔案還原追蹤器和記錄</string>
+    <string name="export_success">資料已匯出</string>
+    <string name="export_failed">匯出失敗</string>
+    <string name="import_success">資料已匯入</string>
+    <string name="import_failed">匯入失敗——無法辨識檔案</string>
+    <string name="import_confirm_title">匯入資料嗎？</string>
+    <string name="import_confirm_desc">這會將檔案中的追蹤器新增到現有資料中。要繼續嗎？</string>
+
+    <!-- Lock attempt throttling -->
+    <string name="too_many_attempts">嘗試次數過多。請在%1$d秒後重試。</string>
+
+    <!-- Onboarding / disclaimer acknowledgment -->
+    <string name="onboarding_welcome_title">歡迎使用AYIK</string>
+    <string name="onboarding_welcome_body">AYIK是一款私密的本機工具，用於追蹤自習慣上次發生以來的時間。建立追蹤器、記錄發生情況，並觀察您的進步。</string>
+    <string name="onboarding_privacy_title">您的資料保留在您的裝置上</string>
+    <string name="onboarding_privacy_body">您追蹤的所有內容都儲存在本裝置本機，不會被收集或傳送到任何地方。您可以隨時鎖定應用程式並匯出資料。</string>
+    <string name="onboarding_disclaimer_title">重要提示：並非醫療建議</string>
+    <string name="onboarding_disclaimer_ack">我理解AYIK是一款自我追蹤工具，不提供醫療建議，如果我需要幫助，應諮詢合格的健康專業人員。</string>
+    <string name="i_understand">我理解</string>
+    <string name="next">下一步</string>
+    <string name="get_started">開始使用</string>
+
+    <!-- Help / crisis resources -->
+    <string name="help_resources">說明與資源</string>
+    <string name="help_resources_desc">專業及危機支援</string>
+    <string name="help_resources_intro">AYIK不能替代專業照護。如果您需要幫助，請聯絡醫生或以下服務之一。</string>
+    <string name="help_find_help_title">尋找健康專業人員</string>
+    <string name="help_find_help_desc">與您所在地區的醫生或合格的健康服務提供者交談。</string>
+    <string name="help_intl_title">國際危機熱線（findahelpline.com）</string>
+    <string name="help_intl_desc">全球免費、保密支援熱線目錄。</string>
+    <string name="help_who_title">世界衛生組織</string>
+    <string name="help_who_desc">有關健康主題和服務的資訊。</string>
+    <string name="help_emergency_note">如果您處於緊急危險中，請立即撥打當地緊急電話號碼。</string>
+
+    <!-- About / legal -->
+    <string name="privacy_policy">隱私政策</string>
+    <string name="terms_of_use">使用條款</string>
+    <string name="open_source_licenses">開源授權</string>
+    <string name="source_code">原始碼</string>
+    <string name="source_code_desc">AYIK是自由軟體（GPL v3）。檢視原始碼。</string>
+    <string name="version">版本</string>
 </resources>

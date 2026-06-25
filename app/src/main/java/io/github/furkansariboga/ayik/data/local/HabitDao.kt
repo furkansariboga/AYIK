@@ -46,6 +46,9 @@ interface HabitDao {
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertHabit(habit: Habit)
 
+    @Insert
+    suspend fun insertHabitReturningId(habit: Habit): Long
+
     @Update
     suspend fun updateHabit(habit: Habit)
 
@@ -54,10 +57,16 @@ interface HabitDao {
 
     // Relapse operations
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertRelapse(relapse: Relapse)
+    suspend fun insertRelapse(relapse: Relapse): Long
+
+    @Delete
+    suspend fun deleteRelapse(relapse: Relapse)
 
     @Query("SELECT * FROM relapses WHERE habitId = :habitId ORDER BY timestamp DESC")
     fun getRelapsesForHabit(habitId: Int): Flow<List<Relapse>>
+
+    @Query("SELECT * FROM relapses WHERE habitId = :habitId ORDER BY timestamp DESC")
+    suspend fun getRelapsesForHabitSync(habitId: Int): List<Relapse>
 
     @Query("SELECT * FROM relapses WHERE habitId = :habitId AND timestamp >= :sinceTimestamp ORDER BY timestamp DESC")
     fun getRelapsesForHabitSince(habitId: Int, sinceTimestamp: Long): Flow<List<Relapse>>
@@ -67,7 +76,10 @@ interface HabitDao {
 
     // Rest Token operations
     @Insert(onConflict = OnConflictStrategy.REPLACE)
-    suspend fun insertRestToken(restToken: RestToken)
+    suspend fun insertRestToken(restToken: RestToken): Long
+
+    @Delete
+    suspend fun deleteRestToken(restToken: RestToken)
 
     @Query("SELECT * FROM rest_tokens WHERE habitId = :habitId ORDER BY timestamp DESC")
     fun getRestTokensForHabit(habitId: Int): Flow<List<RestToken>>

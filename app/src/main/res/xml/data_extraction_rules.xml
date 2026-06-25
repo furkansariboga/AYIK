@@ -1,19 +1,15 @@
-<?xml version="1.0" encoding="utf-8"?><!--
-   Sample data extraction rules file; uncomment and customize as necessary.
-   See https://developer.android.com/about/versions/12/backup-restore#xml-changes
-   for details.
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+   Backup / device-transfer rules for API 31+.
+   The KeyStore-bound encrypted lock prefs are excluded from both cloud backup and device
+   transfer because the master key cannot be restored on another device, which would brick
+   the app lock (2.5). The Room database itself is allowed so tracking history survives.
 -->
 <data-extraction-rules>
     <cloud-backup>
-        <!-- TODO: Use <include> and <exclude> to control what is backed up.
-        <include .../>
-        <exclude .../>
-        -->
+        <exclude domain="sharedpref" path="ayik_security_prefs.xml"/>
     </cloud-backup>
-    <!--
     <device-transfer>
-        <include .../>
-        <exclude .../>
+        <exclude domain="sharedpref" path="ayik_security_prefs.xml"/>
     </device-transfer>
-    -->
 </data-extraction-rules>

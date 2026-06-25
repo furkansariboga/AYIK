@@ -41,6 +41,22 @@ fun LockScreen(securityManager: SecurityManager, onUnlocked: () -> Unit) {
     val lockType = securityManager.lockType
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
+    // Failed-attempt lockout countdown (2.2).
+    var lockoutRemaining by remember { mutableLongStateOf(securityManager.lockoutRemainingMillis()) }
+    LaunchedEffect(Unit) {
+        while (true) { lockoutRemaining = securityManager.lockoutRemainingMillis(); kotlinx.coroutines.delay(500) }
+    }
+    val isLockedOut = lockoutRemaining > 0
+
+    // Validates a typed credential, applying throttling and clearing it on success.
+    val tryCredential: (String, String) -> Unit = { input, incorrectMsg ->
+        when {
+            securityManager.lockoutRemainingMillis() > 0 -> { /* ignore while locked out */ }
+            securityManager.validateCredential(input) -> { securityManager.resetFailedAttempts(); onUnlocked() }
+            else -> { securityManager.registerFailedAttempt(); errorMessage = incorrectMsg }
+        }
+    }
+
     LaunchedEffect(lockType) {
         if (lockType == SecurityManager.LOCK_TYPE_BIOMETRIC) {
             showBiometricPrompt(context as FragmentActivity, onUnlocked) { errorMessage = it }
@@ -66,13 +82,24 @@ fun LockScreen(securityManager: SecurityManager, onUnlocked: () -> Unit) {
                 }
             }
             Spacer(Modifier.height(48.dp))
+            if (isLockedOut) {
+                val seconds = ((lockoutRemaining + 999) / 1000).toInt()
+                Text(
+                    stringResource(R.string.too_many_attempts, seconds),
+                    color = MaterialTheme.colorScheme.error,
+                    style = MaterialTheme.typography.bodyMedium
+                )
+                Spacer(Modifier.height(16.dp))
+            }
             when (lockType) {
                 SecurityManager.LOCK_TYPE_PIN -> PinInput(
-                    onPinEntered = { if (securityManager.validateCredential(it)) onUnlocked() else errorMessage = context.getString(R.string.incorrect_pin) },
+                    onPinEntered = { tryCredential(it, context.getString(R.string.incorrect_pin)) },
+                    enabled = !isLockedOut,
                     errorMessage = errorMessage, onErrorDismissed = { errorMessage = null }
                 )
                 SecurityManager.LOCK_TYPE_PASSWORD -> PasswordInput(
-                    onPasswordEntered = { if (securityManager.validateCredential(it)) onUnlocked() else errorMessage = context.getString(R.string.incorrect_password) },
+                    onPasswordEntered = { tryCredential(it, context.getString(R.string.incorrect_password)) },
+                    enabled = !isLockedOut,
                     errorMessage = errorMessage, onErrorDismissed = { errorMessage = null }
                 )
                 SecurityManager.LOCK_TYPE_BIOMETRIC -> {
@@ -89,7 +116,7 @@ fun LockScreen(securityManager: SecurityManager, onUnlocked: () -> Unit) {
 }
 
 @Composable
-private fun PinInput(onPinEntered: (String) -> Unit, errorMessage: String?, onErrorDismissed: () -> Unit) {
+private fun PinInput(onPinEntered: (String) -> Unit, enabled: Boolean = true, errorMessage: String?, onErrorDismissed: () -> Unit) {
     var pin by remember { mutableStateOf("") }
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.padding(bottom = 16.dp)) {
@@ -102,7 +129,7 @@ private fun PinInput(onPinEntered: (String) -> Unit, errorMessage: String?, onEr
             Row(horizontalArrangement = Arrangement.spacedBy(16.dp), modifier = Modifier.padding(vertical = 4.dp)) {
                 row.forEach { key ->
                     if (key.isEmpty()) { Spacer(Modifier.size(72.dp)) } else {
-                        FilledTonalButton(onClick = { onErrorDismissed(); if (key == "⌫") { if (pin.isNotEmpty()) pin = pin.dropLast(1) } else if (pin.length < 32) pin += key }, modifier = Modifier.size(72.dp), shape = CircleShape) {
+                        FilledTonalButton(enabled = enabled, onClick = { onErrorDismissed(); if (key == "⌫") { if (pin.isNotEmpty()) pin = pin.dropLast(1) } else if (pin.length < 32) pin += key }, modifier = Modifier.size(72.dp), shape = CircleShape) {
                             if (key == "⌫") Text("⌫", fontSize = 20.sp) else Text(key, fontSize = 24.sp, fontWeight = FontWeight.Medium)
                         }
                     }
@@ -110,21 +137,22 @@ private fun PinInput(onPinEntered: (String) -> Unit, errorMessage: String?, onEr
             }
         }
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { if (pin.length >= 4) { onPinEntered(pin); pin = "" } }, enabled = pin.length >= 4, modifier = Modifier.fillMaxWidth(0.6f)) { Text(stringResource(R.string.unlock)) }
+        Button(onClick = { if (pin.length >= 4) { onPinEntered(pin); pin = "" } }, enabled = enabled && pin.length >= 4, modifier = Modifier.fillMaxWidth(0.6f)) { Text(stringResource(R.string.unlock)) }
     }
 }
 
 @Composable
-private fun PasswordInput(onPasswordEntered: (String) -> Unit, errorMessage: String?, onErrorDismissed: () -> Unit) {
+private fun PasswordInput(onPasswordEntered: (String) -> Unit, enabled: Boolean = true, errorMessage: String?, onErrorDismissed: () -> Unit) {
     var password by remember { mutableStateOf("") }
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth(0.8f)) {
         OutlinedTextField(value = password, onValueChange = { onErrorDismissed(); password = it }, label = { Text(stringResource(R.string.password)) },
+            enabled = enabled,
             visualTransformation = PasswordVisualTransformation(), keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
             keyboardActions = KeyboardActions(onDone = { if (password.isNotEmpty()) { onPasswordEntered(password); password = "" } }),
             isError = errorMessage != null, supportingText = { errorMessage?.let { Text(it, color = MaterialTheme.colorScheme.error) } },
             modifier = Modifier.fillMaxWidth(), singleLine = true)
         Spacer(Modifier.height(16.dp))
-        Button(onClick = { if (password.isNotEmpty()) { onPasswordEntered(password); password = "" } }, enabled = password.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.unlock)) }
+        Button(onClick = { if (password.isNotEmpty()) { onPasswordEntered(password); password = "" } }, enabled = enabled && password.isNotEmpty(), modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.unlock)) }
     }
 }
 

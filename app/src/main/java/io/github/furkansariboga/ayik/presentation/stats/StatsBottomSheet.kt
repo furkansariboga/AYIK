@@ -14,6 +14,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -32,17 +33,29 @@ import io.github.furkansariboga.ayik.domain.model.RestToken
 import io.github.furkansariboga.ayik.presentation.components.MilestoneBadge
 import io.github.furkansariboga.ayik.presentation.components.RelapseAnalyticsView
 import io.github.furkansariboga.ayik.ui.theme.*
+import io.github.furkansariboga.ayik.util.HabitStats
 import io.github.furkansariboga.ayik.util.TimeUtils
+import io.github.furkansariboga.ayik.util.Triggers
 import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<RestToken>, milestones: List<Milestone>, onDismiss: () -> Unit) {
+fun StatsBottomSheet(
+    habit: Habit,
+    relapses: List<Relapse>,
+    restTokens: List<RestToken>,
+    milestones: List<Milestone>,
+    onDeleteRelapse: (Relapse) -> Unit = {},
+    onDeleteRestToken: (RestToken) -> Unit = {},
+    onDismiss: () -> Unit
+) {
     val context = LocalContext.current
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val sdf = remember { SimpleDateFormat("dd/MM/yyyy HH:mm", Locale.getDefault()) }
+
+    var relapseToDelete by remember { mutableStateOf<Relapse?>(null) }
+    var restTokenToDelete by remember { mutableStateOf<RestToken?>(null) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -54,8 +67,8 @@ fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<Res
 
             // Total Savings Card
             item {
-                val daysSinceCreation = TimeUnit.MILLISECONDS.toDays(System.currentTimeMillis() - habit.createdTimestamp).coerceAtLeast(0)
-                val totalSavings = habit.dailyCost * daysSinceCreation
+                val daysSinceCreation = HabitStats.cleanDays(System.currentTimeMillis(), habit.createdTimestamp)
+                val totalSavings = HabitStats.totalSavings(habit.dailyCost, daysSinceCreation)
                 Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(16.dp)) {
                     Column(modifier = Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.Star, null, tint = SavingsGold, modifier = Modifier.size(32.dp))
@@ -68,7 +81,7 @@ fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<Res
                             Text("${stringResource(R.string.daily_cost)}: ${String.format(Locale.getDefault(), "%.2f", habit.dailyCost)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                         }
                         if (habit.dailyTimeMinutes > 0) {
-                            val totalMinutes = habit.dailyTimeMinutes * daysSinceCreation
+                            val totalMinutes = HabitStats.reclaimedMinutes(habit.dailyTimeMinutes, daysSinceCreation)
                             val hours = totalMinutes / 60; val mins = totalMinutes % 60
                             Text("${stringResource(R.string.time_reclaimed)}: ${if (hours > 0) "${hours}h ${mins}m" else "${mins}m"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                         }
@@ -111,7 +124,7 @@ fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<Res
                     Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = RelapseRedLight), shape = RoundedCornerShape(12.dp)) {
                         Column(modifier = Modifier.padding(12.dp)) {
                             Text(sdf.format(Date(relapse.timestamp)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = RelapseRed)
-                            if (relapse.trigger.isNotBlank()) { Text("${stringResource(R.string.trigger_label)}: ${relapse.trigger}", style = MaterialTheme.typography.bodySmall, color = RelapseRed.copy(alpha = 0.8f)) }
+                            if (relapse.trigger.isNotBlank()) { Text("${stringResource(R.string.trigger_label)}: ${Triggers.label(context, relapse.trigger)}", style = MaterialTheme.typography.bodySmall, color = RelapseRed.copy(alpha = 0.8f)) }
                             if (relapse.journalNote.isNotBlank()) { Text(relapse.journalNote, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
                         }
                     }
@@ -123,11 +136,11 @@ fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<Res
                 item { HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp)); Text(stringResource(R.string.avg_time_last_3), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp)) }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        if (relapses.size >= 3) { AverageRow(stringResource(R.string.avg_time_last_3), TimeUtils.formatElapsedTime(context, calculateAverageInterval(relapses.take(3)))) }
-                        else if (relapses.size >= 2) { AverageRow(stringResource(R.string.avg_time_last_3), TimeUtils.formatElapsedTime(context, calculateAverageInterval(relapses.take(2)))) }
-                        if (relapses.size >= 5) { AverageRow(stringResource(R.string.avg_time_last_5), TimeUtils.formatElapsedTime(context, calculateAverageInterval(relapses.take(5)))) }
+                        if (relapses.size >= 3) { AverageRow(stringResource(R.string.avg_time_last_3), TimeUtils.formatElapsedTime(context, avgInterval(relapses.take(3)))) }
+                        else { AverageRow(stringResource(R.string.avg_time_last_3), TimeUtils.formatElapsedTime(context, avgInterval(relapses.take(2)))) }
+                        if (relapses.size >= 5) { AverageRow(stringResource(R.string.avg_time_last_5), TimeUtils.formatElapsedTime(context, avgInterval(relapses.take(5)))) }
                         else if (relapses.size in 2..4) { AverageRow(stringResource(R.string.avg_time_last_5), stringResource(R.string.not_enough_data)) }
-                        if (relapses.size >= 10) { AverageRow(stringResource(R.string.avg_time_last_10), TimeUtils.formatElapsedTime(context, calculateAverageInterval(relapses.take(10)))) }
+                        if (relapses.size >= 10) { AverageRow(stringResource(R.string.avg_time_last_10), TimeUtils.formatElapsedTime(context, avgInterval(relapses.take(10)))) }
                         else if (relapses.size in 2..9) { AverageRow(stringResource(R.string.avg_time_last_10), stringResource(R.string.not_enough_data)) }
                     }
                 }
@@ -138,12 +151,17 @@ fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<Res
                 item { HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp)); Text(stringResource(R.string.rest_token_history), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp)) }
                 itemsIndexed(restTokens.take(10)) { _, token ->
                     Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = RelapseYellowLight), shape = RoundedCornerShape(12.dp)) {
-                        Column(modifier = Modifier.padding(12.dp)) {
-                            Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
-                                Text(if (token.type == "DIFFICULT") stringResource(R.string.difficult) else stringResource(R.string.paused), fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium, color = RelapseYellow)
-                                Text(sdf.format(Date(token.timestamp)), style = MaterialTheme.typography.bodySmall, color = RelapseYellow)
+                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
+                                    Text(if (token.type == RestToken.TYPE_DIFFICULT) stringResource(R.string.difficult) else stringResource(R.string.paused), fontWeight = FontWeight.Medium, style = MaterialTheme.typography.bodyMedium, color = RelapseYellow)
+                                    Text(sdf.format(Date(token.timestamp)), style = MaterialTheme.typography.bodySmall, color = RelapseYellow)
+                                }
+                                if (token.note.isNotBlank()) { Text(token.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
                             }
-                            if (token.note.isNotBlank()) { Text(token.note, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp)) }
+                            IconButton(onClick = { restTokenToDelete = token }) {
+                                Icon(Icons.Default.Delete, stringResource(R.string.delete_entry), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
                         }
                     }
                 }
@@ -157,13 +175,18 @@ fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<Res
                     var visible by remember { mutableStateOf(false) }; LaunchedEffect(Unit) { visible = true }
                     AnimatedVisibility(visible = visible, enter = fadeIn(tween(300, delayMillis = index * 50)) + slideInVertically(tween(300, delayMillis = index * 50)) { it / 2 }) {
                         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = bgColor), shape = RoundedCornerShape(12.dp)) {
-                            Column(modifier = Modifier.padding(12.dp)) {
-                                Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
-                                    Text("#${index + 1}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = textColor)
-                                    Text(sdf.format(Date(relapse.timestamp)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = textColor)
+                            Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                                Column(modifier = Modifier.weight(1f)) {
+                                    Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween, verticalAlignment = Alignment.CenterVertically) {
+                                        Text("#${index + 1}", style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Bold, color = textColor)
+                                        Text(sdf.format(Date(relapse.timestamp)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = textColor)
+                                    }
+                                    if (relapse.trigger.isNotBlank()) { Text("${stringResource(R.string.trigger_label)}: ${Triggers.label(context, relapse.trigger)}", style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.8f)) }
+                                    if (relapse.journalNote.isNotBlank()) { Text(relapse.journalNote, style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.7f), modifier = Modifier.padding(top = 2.dp)) }
                                 }
-                                if (relapse.trigger.isNotBlank()) { Text("${stringResource(R.string.trigger_label)}: ${relapse.trigger}", style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.8f)) }
-                                if (relapse.journalNote.isNotBlank()) { Text(relapse.journalNote, style = MaterialTheme.typography.bodySmall, color = textColor.copy(alpha = 0.7f), modifier = Modifier.padding(top = 2.dp)) }
+                                IconButton(onClick = { relapseToDelete = relapse }) {
+                                    Icon(Icons.Default.Delete, stringResource(R.string.delete_entry), Modifier.size(20.dp), tint = textColor.copy(alpha = 0.8f))
+                                }
                             }
                         }
                     }
@@ -172,6 +195,32 @@ fun StatsBottomSheet(habit: Habit, relapses: List<Relapse>, restTokens: List<Res
 
             item { Spacer(Modifier.height(16.dp)) }
         }
+    }
+
+    relapseToDelete?.let { relapse ->
+        AlertDialog(
+            onDismissRequest = { relapseToDelete = null },
+            icon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.delete_entry), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.confirm_delete_relapse)) },
+            confirmButton = {
+                Button(onClick = { onDeleteRelapse(relapse); relapseToDelete = null }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { OutlinedButton(onClick = { relapseToDelete = null }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+
+    restTokenToDelete?.let { token ->
+        AlertDialog(
+            onDismissRequest = { restTokenToDelete = null },
+            icon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.delete_entry), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.confirm_delete_rest_token)) },
+            confirmButton = {
+                Button(onClick = { onDeleteRestToken(token); restTokenToDelete = null }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { OutlinedButton(onClick = { restTokenToDelete = null }) { Text(stringResource(R.string.cancel)) } }
+        )
     }
 }
 
@@ -185,10 +234,5 @@ private fun AverageRow(label: String, value: String) {
     }
 }
 
-private fun calculateAverageInterval(relapses: List<Relapse>): Long {
-    if (relapses.size < 2) return 0L
-    val sortedDesc = relapses.sortedByDescending { it.timestamp }
-    var totalInterval = 0L
-    for (i in 0 until sortedDesc.size - 1) { totalInterval += sortedDesc[i].timestamp - sortedDesc[i + 1].timestamp }
-    return totalInterval / (sortedDesc.size - 1)
-}
+private fun avgInterval(relapses: List<Relapse>): Long =
+    HabitStats.averageRelapseIntervalMillis(relapses.map { it.timestamp })

@@ -37,6 +37,12 @@ data class RestToken(
     val id: Int = 0,
     val habitId: Int,
     val timestamp: Long = System.currentTimeMillis(),
-    val type: String = "DIFFICULT", // DIFFICULT or PAUSED
+    val type: String = TYPE_DIFFICULT, // DIFFICULT or PAUSED
     val note: String = ""
-)
+) {
+    companion object {
+        // Centralized rest-token type values, used across the DAO, renderers and UI.
+        const val TYPE_DIFFICULT = "DIFFICULT"
+        const val TYPE_PAUSED = "PAUSED"
+    }
+}

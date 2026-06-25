@@ -7,15 +7,19 @@ package io.github.furkansariboga.ayik.widget
 
 import android.appwidget.AppWidgetManager
 import android.content.Context
+import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.glance.*
+import androidx.glance.action.clickable
 import androidx.glance.appwidget.*
+import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.layout.*
 import androidx.glance.GlanceTheme
 import androidx.glance.text.*
+import io.github.furkansariboga.ayik.MainActivity
 import io.github.furkansariboga.ayik.R
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -64,11 +68,13 @@ private fun MediumContent(
     minutes: Long,
     bitmap: android.graphics.Bitmap?
 ) {
+    val context = LocalContext.current
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
             .cornerRadius(16.dp)
             .background(GlanceTheme.colors.surface)
+            .clickable(actionStartActivity(Intent(context, MainActivity::class.java)))
             .padding(horizontal = 12.dp, vertical = 6.dp)
     ) {
         Text(

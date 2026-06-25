@@ -23,6 +23,11 @@ plugins {
     alias(libs.plugins.ksp)
 }
 
+// Export the Room schema so migrations can be verified with MigrationTestHelper.
+ksp {
+    arg("room.schemaLocation", "$projectDir/schemas")
+}
+
 android {
     namespace = "io.github.furkansariboga.ayik"
     compileSdk = 36
@@ -31,15 +36,21 @@ android {
         applicationId = "io.github.furkansariboga.ayik"
         minSdk = 24
         targetSdk = 36
-        versionCode = 7
-        versionName = "0.3.2"
+        versionCode = 8
+        versionName = "0.4"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
+    }
+
+    // Make the exported Room schemas available to instrumented (migration) tests.
+    sourceSets {
+        getByName("androidTest").assets.srcDir("$projectDir/schemas")
     }
 
     buildTypes {
         release {
             isMinifyEnabled = true
+            isShrinkResources = true
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),
                 "proguard-rules.pro"
@@ -78,6 +89,7 @@ dependencies {
     implementation(libs.room.runtime)
     implementation(libs.room.ktx)
     ksp(libs.room.compiler)
+    androidTestImplementation(libs.room.testing)
 
     // Navigation
     implementation(libs.androidx.navigation.compose)

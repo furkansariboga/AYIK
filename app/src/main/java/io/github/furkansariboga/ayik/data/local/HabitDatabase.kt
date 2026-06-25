@@ -29,7 +29,7 @@ import io.github.furkansariboga.ayik.domain.model.RestToken
 @Database(
     entities = [Habit::class, Relapse::class, RestToken::class, Milestone::class],
     version = 3,
-    exportSchema = false
+    exportSchema = true
 )
 abstract class HabitDatabase : RoomDatabase() {
     abstract val habitDao: HabitDao

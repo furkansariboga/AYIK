@@ -17,9 +17,13 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.*
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.RestToken
 import java.util.*
@@ -58,7 +62,13 @@ fun HeatmapView(
 
     val scrollState = rememberScrollState(Int.MAX_VALUE)
 
-    Box(modifier = modifier.horizontalScroll(scrollState)) {
+    // Screen-reader summary so the color-only heatmap is accessible (5.2/5.3).
+    val cleanCount = dayStatusMap.values.count { it == DayStatus.CLEAN }
+    val relapseCount = dayStatusMap.values.count { it == DayStatus.RELAPSE }
+    val markedCount = dayStatusMap.values.count { it == DayStatus.DIFFICULT || it == DayStatus.PAUSED }
+    val heatmapDesc = stringResource(R.string.cd_activity_heatmap, cleanCount, relapseCount, markedCount)
+
+    Box(modifier = modifier.semantics { contentDescription = heatmapDesc }.horizontalScroll(scrollState)) {
         Canvas(
             modifier = Modifier
                 .width(with(density) { totalWidth.toPx().toDp() })
@@ -162,7 +172,7 @@ private fun buildDayStatusMap(
         val cal = Calendar.getInstance().apply { timeInMillis = token.timestamp }
         val key = dayKey(cal)
         if (map[key] != DayStatus.RELAPSE) {
-            map[key] = if (token.type == "PAUSED") DayStatus.PAUSED else DayStatus.DIFFICULT
+            map[key] = if (token.type == RestToken.TYPE_PAUSED) DayStatus.PAUSED else DayStatus.DIFFICULT
         }
     }
 

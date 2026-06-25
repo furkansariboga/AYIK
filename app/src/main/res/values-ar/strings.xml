@@ -88,13 +88,9 @@
     <string name="about">حول</string>
     <string name="about_disclaimer">AYIK أداة تتبع ذاتي ولا يقدم استشارة طبية أو تشخيصاً أو علاجاً. استشر دائماً طبيباً أو مقدم رعاية صحية مؤهل.</string>
     <string name="about_disclaimer_2">يُقدم هذا التطبيق لأغراض إعلامية وتحفيزية فقط. ليس بديلاً عن الاستشارة الطبية المهنية. البرنامج مقدم \"كما هو\" دون أي ضمان.</string>
-    <string name="widget_counter_small">AYIK عداد (صغير)</string>
-    <string name="widget_counter_medium">AYIK عداد</string>
     <string name="widget_heatmap_small">AYIK خريطة (صغير)</string>
     <string name="widget_heatmap_medium">AYIK خريطة</string>
     <string name="widget_heatmap_large">AYIK خريطة (كبير)</string>
-    <string name="widget_counter_small_desc">يعرض عداد السلسلة</string>
-    <string name="widget_counter_medium_desc">يعرض الاسم والعداد</string>
     <string name="widget_heatmap_small_desc">عداد مع خريطة مصغرة</string>
     <string name="widget_heatmap_medium_desc">عداد مع خريطة 8 أسابيع</string>
     <string name="widget_heatmap_large_desc">عداد مع خريطة 12 أسبوعاً</string>
@@ -107,4 +103,128 @@
     <string name="milestone_months">%1$d أشهر</string>
     <string name="milestone_one_year">سنة واحدة</string>
     <string name="milestone_years">%1$d سنوات</string>
+
+    <!-- ===== Remaining UI strings (translated) ===== -->
+
+    <!-- Widget Settings -->
+    <string name="widget_update_interval">فترة تحديث الأداة</string>
+    <string name="battery_warning_title">تحذير استهلاك البطارية</string>
+    <string name="battery_warning_desc">اختيار فترة 1 أو 5 أو 10 دقائق يستخدم AlarmManager وسيزيد من استهلاك البطارية بشكل كبير. قد يقيّد Android أيضاً هذه التنبيهات الدقيقة. هل أنت متأكد أنك تريد المتابعة؟</string>
+    <string name="proceed">متابعة</string>
+
+    <!-- Next milestone -->
+    <string name="next_milestone">الإنجاز التالي</string>
+    <string name="milestone_in_days">خلال %1$d يوم</string>
+    <string name="milestone_today">اليوم</string>
+
+    <!-- Relapse / rest token time + undo -->
+    <string name="when_did_it_happen">متى حدث ذلك؟</string>
+    <string name="now">الآن</string>
+    <string name="custom_time">وقت مخصص…</string>
+    <string name="undo">تراجع</string>
+    <string name="relapse_undone">تم التراجع عن الانتكاسة</string>
+    <string name="delete_entry">حذف الإدخال</string>
+    <string name="confirm_delete_relapse">حذف هذه الانتكاسة؟ ستُعاد عملية حساب السلسلة.</string>
+    <string name="confirm_delete_rest_token">حذف هذا الإدخال؟</string>
+
+    <!-- Relapse triggers -->
+    <string name="trigger_stress">التوتر</string>
+    <string name="trigger_boredom">الملل</string>
+    <string name="trigger_social">اجتماعي</string>
+    <string name="trigger_loneliness">الوحدة</string>
+    <string name="trigger_celebration">احتفال</string>
+    <string name="trigger_other">أخرى</string>
+
+    <!-- Selection / sort / bulk delete -->
+    <string name="selected_count">%1$d محدد</string>
+    <string name="delete_selected">حذف المحدد</string>
+    <string name="confirm_bulk_delete">حذف %1$d متتبع؟ ستُفقد جميع بياناتها نهائياً.</string>
+    <string name="sort">ترتيب</string>
+    <string name="sort_recent_relapse">أحدث نشاط</string>
+    <string name="sort_name">الاسم (أ–ي)</string>
+    <string name="sort_longest_streak">أطول سلسلة حالية</string>
+    <string name="sort_created">تاريخ الإنشاء</string>
+
+    <!-- Heatmap legend / accessibility -->
+    <string name="legend_clean">نظيف</string>
+    <string name="legend_relapse">انتكاسة</string>
+    <string name="legend_difficult">صعب</string>
+    <string name="legend_paused">متوقف</string>
+    <string name="cd_activity_heatmap">خريطة النشاط: %1$d يوم نظيف، %2$d انتكاسة، %3$d يوم محدد منذ الإنشاء.</string>
+    <string name="cd_relapses_by_hour_chart">مخطط شريطي للانتكاسات حسب ساعة اليوم.</string>
+    <string name="cd_relapses_by_day_chart">مخطط شريطي للانتكاسات حسب يوم الأسبوع.</string>
+    <string name="open_app">فتح AYIK</string>
+
+    <!-- Widget config -->
+    <string name="select_habit">اختر العادة</string>
+    <string name="no_habits_for_widget">لا توجد عادات متتبعة بعد. أضف واحدة في التطبيق أولاً.</string>
+
+    <!-- Widget update interval formatting -->
+    <string name="interval_minutes">%1$d دقيقة</string>
+    <string name="interval_one_hour">ساعة واحدة</string>
+    <string name="interval_hours">%1$d ساعات</string>
+
+    <!-- Milestone notification -->
+    <string name="notification_channel_milestones">إنجازات المعالم</string>
+    <string name="notification_channel_milestones_desc">إشعارات لإنجازات المعالم</string>
+    <string name="milestone_notification_title">%1$s %2$s!</string>
+    <string name="milestone_notification_text">%1$s — لقد وصلت إلى معلم جديد!</string>
+
+    <!-- Theme -->
+    <string name="theme">المظهر</string>
+    <string name="theme_system">اتباع النظام</string>
+    <string name="theme_light">فاتح</string>
+    <string name="theme_dark">داكن</string>
+    <string name="theme_amoled">أسود AMOLED</string>
+    <string name="dynamic_color">ألوان ديناميكية</string>
+    <string name="dynamic_color_desc">استخدم ألوان خلفية شاشتك (Android 12+)</string>
+    <string name="security_hide_recents">إخفاء المحتوى في التطبيقات الأخيرة</string>
+    <string name="security_hide_recents_desc">يمنع لقطات الشاشة ويخفي التطبيق في قائمة التطبيقات الأخيرة</string>
+
+    <!-- Data backup / restore -->
+    <string name="data">البيانات</string>
+    <string name="export_data">تصدير البيانات</string>
+    <string name="export_data_desc">احفظ جميع المتتبعات والسجل في ملف</string>
+    <string name="import_data">استيراد البيانات</string>
+    <string name="import_data_desc">استعد المتتبعات والسجل من ملف</string>
+    <string name="export_success">تم تصدير البيانات</string>
+    <string name="export_failed">فشل التصدير</string>
+    <string name="import_success">تم استيراد البيانات</string>
+    <string name="import_failed">فشل الاستيراد — الملف غير معروف</string>
+    <string name="import_confirm_title">استيراد البيانات؟</string>
+    <string name="import_confirm_desc">هذا يضيف المتتبعات من الملف إلى بياناتك الحالية. هل تريد المتابعة؟</string>
+
+    <!-- Lock attempt throttling -->
+    <string name="too_many_attempts">محاولات كثيرة جداً. أعد المحاولة خلال %1$d ث.</string>
+
+    <!-- Onboarding / disclaimer acknowledgment -->
+    <string name="onboarding_welcome_title">مرحباً بك في AYIK</string>
+    <string name="onboarding_welcome_body">AYIK أداة خاصة تعمل على جهازك لتتبع الوقت منذ آخر حدوث لعادة. أنشئ متتبعات، وسجّل الأحداث، وراقب تقدمك.</string>
+    <string name="onboarding_privacy_title">تبقى بياناتك على جهازك</string>
+    <string name="onboarding_privacy_body">كل ما تتتبعه يُخزَّن محلياً على هذا الجهاز ولا يُجمَع أو يُرسَل إلى أي مكان. يمكنك قفل التطبيق وتصدير بياناتك في أي وقت.</string>
+    <string name="onboarding_disclaimer_title">مهم: ليس استشارة طبية</string>
+    <string name="onboarding_disclaimer_ack">أفهم أن AYIK أداة تتبع ذاتي ولا يقدم استشارة طبية، وأنه يجب عليّ استشارة أخصائي صحي مؤهل إذا احتجت إلى مساعدة.</string>
+    <string name="i_understand">أفهم</string>
+    <string name="next">التالي</string>
+    <string name="get_started">ابدأ</string>
+
+    <!-- Help / crisis resources -->
+    <string name="help_resources">المساعدة والموارد</string>
+    <string name="help_resources_desc">الدعم المهني ودعم الأزمات</string>
+    <string name="help_resources_intro">AYIK ليس بديلاً عن الرعاية المهنية. إذا كنت بحاجة إلى مساعدة، يرجى الاتصال بطبيب أو إحدى الخدمات أدناه.</string>
+    <string name="help_find_help_title">ابحث عن أخصائي صحي</string>
+    <string name="help_find_help_desc">تحدث إلى طبيب أو مقدم رعاية صحية مؤهل في منطقتك.</string>
+    <string name="help_intl_title">خطوط الأزمات الدولية (findahelpline.com)</string>
+    <string name="help_intl_desc">دليل لخطوط الدعم المجانية والسرية حول العالم.</string>
+    <string name="help_who_title">منظمة الصحة العالمية</string>
+    <string name="help_who_desc">معلومات حول المواضيع والخدمات الصحية.</string>
+    <string name="help_emergency_note">إذا كنت في خطر مباشر، اتصل برقم الطوارئ المحلي على الفور.</string>
+
+    <!-- About / legal -->
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="terms_of_use">شروط الاستخدام</string>
+    <string name="open_source_licenses">تراخيص المصدر المفتوح</string>
+    <string name="source_code">الكود المصدري</string>
+    <string name="source_code_desc">AYIK برنامج حر (GPL v3). اعرض الكود المصدري.</string>
+    <string name="version">الإصدار</string>
 </resources>

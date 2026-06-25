@@ -26,6 +26,10 @@ import io.github.furkansariboga.ayik.R
  * - Weeks 3–8 (days 21–56): every week
  * - Months 3–12 (days 90–365): every month (~30 days)
  * - Years 2+: every year (365 days) — extends dynamically
+ *
+ * The day/emoji ladder is produced by [milestoneSpecs], a pure (Context-free) function so it
+ * can be unit tested (4.2 / 7.1). Localized labels are applied separately in
+ * [generateMilestones].
  */
 object MilestoneUtils {
 
@@ -35,83 +39,83 @@ object MilestoneUtils {
         val emoji: String
     )
 
+    enum class LabelKind { ONE_DAY, ONE_WEEK, ONE_YEAR, DAYS, WEEKS, MONTHS, YEARS }
+
+    /** A milestone before localization: its day threshold, emoji and how to label it. */
+    data class MilestoneSpec(val days: Int, val emoji: String, val kind: LabelKind, val arg: Int)
+
     /**
-     * Generate all milestone definitions up to and including the given number of days.
-     * This is dynamic — it will produce yearly milestones for however many years the user has been clean.
+     * Pure ladder of milestone specs up to (and one year past) [upToDays]. No Android types,
+     * so it is directly unit-testable.
      */
-    fun generateMilestones(context: Context, upToDays: Int): List<MilestoneDefinition> {
-        val milestones = mutableListOf<MilestoneDefinition>()
+    fun milestoneSpecs(upToDays: Int): List<MilestoneSpec> {
+        val specs = mutableListOf<MilestoneSpec>()
 
         // Days 1–14: every day
         for (d in 1..14) {
-            val emoji = when (d) {
-                1 -> "🌱"
-                7 -> "🔥"
-                14 -> "💪"
-                else -> "⭐"
-            }
-            val label = when (d) {
-                1 -> context.getString(R.string.milestone_one_day)
-                7 -> context.getString(R.string.milestone_one_week)
-                else -> context.getString(R.string.milestone_days, d)
-            }
-            milestones.add(MilestoneDefinition(d, label, emoji))
+            val emoji = when (d) { 1 -> "🌱"; 7 -> "🔥"; 14 -> "💪"; else -> "⭐" }
+            val kind = when (d) { 1 -> LabelKind.ONE_DAY; 7 -> LabelKind.ONE_WEEK; else -> LabelKind.DAYS }
+            specs.add(MilestoneSpec(d, emoji, kind, d))
         }
 
         // Weeks 3–8 (days 21, 28, 35, 42, 49, 56)
         for (w in 3..8) {
-            val d = w * 7
-            val emoji = when (w) {
-                4 -> "🏅"
-                8 -> "🎯"
-                else -> "🌟"
-            }
-            val label = context.getString(R.string.milestone_weeks, w)
-            milestones.add(MilestoneDefinition(d, label, emoji))
+            val emoji = when (w) { 4 -> "🏅"; 8 -> "🎯"; else -> "🌟" }
+            specs.add(MilestoneSpec(w * 7, emoji, LabelKind.WEEKS, w))
         }
 
         // Months 3–12 (approx 90, 120, 150, 180, 210, 240, 270, 300, 330, 365)
         for (m in 3..12) {
             val d = if (m == 12) 365 else m * 30
-            val emoji = when (m) {
-                3 -> "🥉"
-                6 -> "🥈"
-                12 -> "👑"
-                else -> "🏆"
-            }
-            val label = if (m == 12) context.getString(R.string.milestone_one_year) else context.getString(R.string.milestone_months, m)
-            milestones.add(MilestoneDefinition(d, label, emoji))
+            val emoji = when (m) { 3 -> "🥉"; 6 -> "🥈"; 12 -> "👑"; else -> "🏆" }
+            val kind = if (m == 12) LabelKind.ONE_YEAR else LabelKind.MONTHS
+            specs.add(MilestoneSpec(d, emoji, kind, m))
         }
 
-        // Years 2+: dynamically extend
+        // Years 2+: dynamically extend (one year ahead)
         var year = 2
-        while (year * 365 <= upToDays + 365) { // generate one year ahead
-            val d = year * 365
+        while (year * 365 <= upToDays + 365) {
             val emoji = when {
-                year == 2 -> "💎"
-                year == 5 -> "🌈"
-                year == 10 -> "🏰"
-                year % 5 == 0 -> "✨"
-                else -> "👑"
+                year == 2 -> "💎"; year == 5 -> "🌈"; year == 10 -> "🏰"; year % 5 == 0 -> "✨"; else -> "👑"
             }
-            milestones.add(MilestoneDefinition(d, context.getString(R.string.milestone_years, year), emoji))
+            specs.add(MilestoneSpec(year * 365, emoji, LabelKind.YEARS, year))
             year++
         }
 
-        return milestones.filter { it.days <= upToDays + 365 }
+        return specs.filter { it.days <= upToDays + 365 }
+    }
+
+    private fun labelFor(context: Context, spec: MilestoneSpec): String = when (spec.kind) {
+        LabelKind.ONE_DAY -> context.getString(R.string.milestone_one_day)
+        LabelKind.ONE_WEEK -> context.getString(R.string.milestone_one_week)
+        LabelKind.ONE_YEAR -> context.getString(R.string.milestone_one_year)
+        LabelKind.DAYS -> context.getString(R.string.milestone_days, spec.arg)
+        LabelKind.WEEKS -> context.getString(R.string.milestone_weeks, spec.arg)
+        LabelKind.MONTHS -> context.getString(R.string.milestone_months, spec.arg)
+        LabelKind.YEARS -> context.getString(R.string.milestone_years, spec.arg)
     }
 
     /**
-     * Get milestones that should be awarded for a given number of clean days.
+     * Generate all milestone definitions up to and including the given number of days, with
+     * localized labels. Dynamic — produces yearly milestones for however long the user has
+     * been clean.
      */
-    fun getAchievedMilestones(context: Context, cleanDays: Int): List<MilestoneDefinition> {
-        return generateMilestones(context, cleanDays).filter { it.days <= cleanDays }
-    }
+    fun generateMilestones(context: Context, upToDays: Int): List<MilestoneDefinition> =
+        milestoneSpecs(upToDays).map { MilestoneDefinition(it.days, labelFor(context, it), it.emoji) }
 
-    /**
-     * Get the next upcoming milestone for a given number of clean days.
-     */
-    fun getNextMilestone(context: Context, cleanDays: Int): MilestoneDefinition? {
-        return generateMilestones(context, cleanDays + 365).firstOrNull { it.days > cleanDays }
-    }
+    /** Day thresholds that should be awarded for [cleanDays] (pure, unit-testable). */
+    fun achievedThresholds(cleanDays: Int): List<Int> =
+        milestoneSpecs(cleanDays).filter { it.days <= cleanDays }.map { it.days }
+
+    /** The next upcoming day threshold after [cleanDays], or null (pure, unit-testable). */
+    fun nextThresholdDays(cleanDays: Int): Int? =
+        milestoneSpecs(cleanDays + 365).firstOrNull { it.days > cleanDays }?.days
+
+    /** Get milestones that should be awarded for a given number of clean days. */
+    fun getAchievedMilestones(context: Context, cleanDays: Int): List<MilestoneDefinition> =
+        generateMilestones(context, cleanDays).filter { it.days <= cleanDays }
+
+    /** Get the next upcoming milestone for a given number of clean days. */
+    fun getNextMilestone(context: Context, cleanDays: Int): MilestoneDefinition? =
+        generateMilestones(context, cleanDays + 365).firstOrNull { it.days > cleanDays }
 }

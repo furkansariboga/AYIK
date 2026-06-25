@@ -236,9 +236,10 @@ fun AddEntryScreen(
                     }
                     Button(
                         onClick = {
-                            if (habitName.isNotBlank()) {
-                                val dailyCost = dailyCostText.toDoubleOrNull() ?: 0.0
-                                val dailyTimeMinutes = dailyTimeMinutesText.toIntOrNull() ?: 0
+                            val trimmedName = habitName.trim()
+                            if (trimmedName.isNotBlank()) {
+                                val dailyCost = (dailyCostText.toDoubleOrNull() ?: 0.0).coerceIn(0.0, 1_000_000.0)
+                                val dailyTimeMinutes = (dailyTimeMinutesText.toIntOrNull() ?: 0).coerceIn(0, 1440)
                                 if (isEditMode && existingHabit != null) {
                                     val habit = existingHabit!!
                                     // Only update createdTimestamp with the selected date.
@@ -252,7 +253,7 @@ fun AddEntryScreen(
                                     }
                                     viewModel.updateHabit(
                                         habit.copy(
-                                            name = habitName,
+                                            name = trimmedName,
                                             lastOccurrenceTimestamp = newLastOccurrence,
                                             dailyCost = dailyCost,
                                             createdTimestamp = selectedTimestamp,
@@ -260,7 +261,7 @@ fun AddEntryScreen(
                                         )
                                     )
                                 } else {
-                                    viewModel.addHabit(habitName, selectedTimestamp, dailyCost, dailyTimeMinutes)
+                                    viewModel.addHabit(trimmedName, selectedTimestamp, dailyCost, dailyTimeMinutes)
                                 }
                                 onNavigateBack()
                             }

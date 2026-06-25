@@ -5,6 +5,9 @@
 */
 package io.github.furkansariboga.ayik.presentation.settings
 
+import android.content.Intent
+import android.os.Build
+import androidx.core.net.toUri
 import androidx.appcompat.app.AppCompatDelegate
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -24,7 +27,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.core.os.LocaleListCompat
 import io.github.furkansariboga.ayik.R
+import io.github.furkansariboga.ayik.presentation.info.URL_SOURCE_CODE
 import io.github.furkansariboga.ayik.security.SecurityManager
+import io.github.furkansariboga.ayik.ui.theme.ThemeMode
 import io.github.furkansariboga.ayik.widget.widgetDataStore
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.launch
@@ -34,7 +39,19 @@ import kotlinx.coroutines.launch
 fun SettingsScreen(
     onNavigateBack: () -> Unit,
     onSetupLock: () -> Unit,
-    securityManager: SecurityManager
+    securityManager: SecurityManager,
+    themeMode: ThemeMode,
+    onThemeModeChange: (ThemeMode) -> Unit,
+    dynamicColor: Boolean,
+    onDynamicColorChange: (Boolean) -> Unit,
+    hideRecents: Boolean,
+    onHideRecentsChange: (Boolean) -> Unit,
+    onExport: () -> Unit,
+    onImport: () -> Unit,
+    onOpenHelp: () -> Unit,
+    onOpenPrivacy: () -> Unit,
+    onOpenTerms: () -> Unit,
+    onOpenLicenses: () -> Unit
 ) {
     val context = LocalContext.current
     val languages = listOf(
@@ -55,8 +72,18 @@ fun SettingsScreen(
     } else "en"
 
     var showLanguageDialog by remember { mutableStateOf(false) }
+    var showThemeDialog by remember { mutableStateOf(false) }
     val isLockEnabled = securityManager.isLockEnabled
     val lockType = securityManager.lockType
+
+    val themeLabel: @Composable (ThemeMode) -> String = {
+        when (it) {
+            ThemeMode.SYSTEM -> stringResource(R.string.theme_system)
+            ThemeMode.LIGHT -> stringResource(R.string.theme_light)
+            ThemeMode.DARK -> stringResource(R.string.theme_dark)
+            ThemeMode.AMOLED -> stringResource(R.string.theme_amoled)
+        }
+    }
 
     Scaffold(topBar = {
         TopAppBar(
@@ -67,6 +94,25 @@ fun SettingsScreen(
         Column(
             modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState())
         ) {
+            // Theme
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.theme)) },
+                supportingContent = { Text(themeLabel(themeMode)) },
+                modifier = Modifier.clickable { showThemeDialog = true }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+
+            // Dynamic color (Android 12+)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                ListItem(
+                    headlineContent = { Text(stringResource(R.string.dynamic_color)) },
+                    supportingContent = { Text(stringResource(R.string.dynamic_color_desc)) },
+                    trailingContent = { Switch(checked = dynamicColor, onCheckedChange = onDynamicColorChange) },
+                    modifier = Modifier.clickable { onDynamicColorChange(!dynamicColor) }
+                )
+                HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+            }
+
             // Language
             ListItem(
                 headlineContent = { Text(stringResource(R.string.language)) },
@@ -93,21 +139,30 @@ fun SettingsScreen(
             )
             HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
 
+            // Hide content in recents / block screenshots
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.security_hide_recents)) },
+                supportingContent = { Text(stringResource(R.string.security_hide_recents_desc)) },
+                trailingContent = { Switch(checked = hideRecents, onCheckedChange = onHideRecentsChange) },
+                modifier = Modifier.clickable { onHideRecentsChange(!hideRecents) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+
             // Widget Update Interval
             var showIntervalDialog by remember { mutableStateOf(false) }
-            var currentInterval by remember { mutableStateOf(30) }
+            var currentInterval by remember { mutableIntStateOf(30) }
             val scope = rememberCoroutineScope()
             var showBatteryWarning by remember { mutableStateOf<Int?>(null) }
-            
+
             LaunchedEffect(Unit) {
                 currentInterval = io.github.furkansariboga.ayik.widget.WidgetDataHelper.getUpdateIntervalMinutes(context)
             }
-            
-            val formatInterval = { mins: Int -> 
+
+            val formatInterval: @Composable (Int) -> String = { mins ->
                 when {
-                    mins < 60 -> "$mins mins"
-                    mins == 60 -> "1 hour"
-                    else -> "${mins / 60} hours"
+                    mins < 60 -> stringResource(R.string.interval_minutes, mins)
+                    mins == 60 -> stringResource(R.string.interval_one_hour)
+                    else -> stringResource(R.string.interval_hours, mins / 60)
                 }
             }
 
@@ -135,7 +190,7 @@ fun SettingsScreen(
                                     } else {
                                         currentInterval = interval
                                         scope.launch {
-                                            context.widgetDataStore.edit { prefs -> 
+                                            context.widgetDataStore.edit { prefs ->
                                                 prefs[io.github.furkansariboga.ayik.widget.WidgetDataHelper.updateIntervalKey] = interval
                                             }
                                             io.github.furkansariboga.ayik.widget.WidgetUpdateManager.scheduleUpdates(context, interval)
@@ -165,7 +220,7 @@ fun SettingsScreen(
                         Button(onClick = {
                             currentInterval = interval
                             scope.launch {
-                                context.widgetDataStore.edit { prefs -> 
+                                context.widgetDataStore.edit { prefs ->
                                     prefs[io.github.furkansariboga.ayik.widget.WidgetDataHelper.updateIntervalKey] = interval
                                 }
                                 io.github.furkansariboga.ayik.widget.WidgetUpdateManager.scheduleUpdates(context, interval)
@@ -181,7 +236,35 @@ fun SettingsScreen(
                 )
             }
 
-            Spacer(modifier = Modifier.height(24.dp))
+            // Data section
+            Text(
+                text = stringResource(R.string.data),
+                style = MaterialTheme.typography.titleSmall,
+                fontWeight = FontWeight.SemiBold,
+                color = MaterialTheme.colorScheme.primary,
+                modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp)
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.export_data)) },
+                supportingContent = { Text(stringResource(R.string.export_data_desc)) },
+                modifier = Modifier.clickable { onExport() }
+            )
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.import_data)) },
+                supportingContent = { Text(stringResource(R.string.import_data_desc)) },
+                modifier = Modifier.clickable { onImport() }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+
+            // Help & resources
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.help_resources)) },
+                supportingContent = { Text(stringResource(R.string.help_resources_desc)) },
+                modifier = Modifier.clickable { onOpenHelp() }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
+
+            Spacer(modifier = Modifier.height(16.dp))
 
             // About section
             Text(
@@ -203,22 +286,53 @@ fun SettingsScreen(
                         Text(stringResource(R.string.app_name), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
                     }
                     Spacer(Modifier.height(12.dp))
-                    Text(
-                        text = stringResource(R.string.about_disclaimer),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(stringResource(R.string.about_disclaimer), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(8.dp))
-                    Text(
-                        text = stringResource(R.string.about_disclaimer_2),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant
-                    )
+                    Text(stringResource(R.string.about_disclaimer_2), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }
 
+            ListItem(headlineContent = { Text(stringResource(R.string.privacy_policy)) }, modifier = Modifier.clickable { onOpenPrivacy() })
+            ListItem(headlineContent = { Text(stringResource(R.string.terms_of_use)) }, modifier = Modifier.clickable { onOpenTerms() })
+            ListItem(headlineContent = { Text(stringResource(R.string.open_source_licenses)) }, modifier = Modifier.clickable { onOpenLicenses() })
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.source_code)) },
+                supportingContent = { Text(stringResource(R.string.source_code_desc)) },
+                modifier = Modifier.clickable {
+                    runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, URL_SOURCE_CODE.toUri())) }
+                }
+            )
+            val versionName = remember {
+                runCatching { context.packageManager.getPackageInfo(context.packageName, 0).versionName }.getOrNull() ?: ""
+            }
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.version)) },
+                supportingContent = { Text(versionName) }
+            )
+
             Spacer(modifier = Modifier.height(32.dp))
         }
+    }
+
+    if (showThemeDialog) {
+        AlertDialog(
+            onDismissRequest = { showThemeDialog = false },
+            title = { Text(stringResource(R.string.theme)) },
+            text = {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    ThemeMode.entries.forEach { mode ->
+                        Row(modifier = Modifier.fillMaxWidth().clickable {
+                            onThemeModeChange(mode); showThemeDialog = false
+                        }.padding(vertical = 12.dp, horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = themeMode == mode, onClick = null)
+                            Spacer(Modifier.width(16.dp))
+                            Text(themeLabel(mode))
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showThemeDialog = false }) { Text(stringResource(android.R.string.ok)) } }
+        )
     }
 
     if (showLanguageDialog) {

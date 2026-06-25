@@ -41,6 +41,9 @@ class HabitRepositoryImpl @Inject constructor(
         dao.insertHabit(habit)
     }
 
+    override suspend fun insertHabitReturningId(habit: Habit): Long =
+        dao.insertHabitReturningId(habit)
+
     override suspend fun updateHabit(habit: Habit) {
         dao.updateHabit(habit)
     }
@@ -50,12 +53,18 @@ class HabitRepositoryImpl @Inject constructor(
     }
 
     // Relapse operations
-    override suspend fun insertRelapse(relapse: Relapse) {
+    override suspend fun insertRelapse(relapse: Relapse): Long =
         dao.insertRelapse(relapse)
+
+    override suspend fun deleteRelapse(relapse: Relapse) {
+        dao.deleteRelapse(relapse)
     }
 
     override fun getRelapsesForHabit(habitId: Int): Flow<List<Relapse>> =
         dao.getRelapsesForHabit(habitId)
+
+    override suspend fun getRelapsesForHabitSync(habitId: Int): List<Relapse> =
+        dao.getRelapsesForHabitSync(habitId)
 
     override fun getRelapsesForHabitSince(habitId: Int, sinceTimestamp: Long): Flow<List<Relapse>> =
         dao.getRelapsesForHabitSince(habitId, sinceTimestamp)
@@ -65,8 +74,11 @@ class HabitRepositoryImpl @Inject constructor(
     }
 
     // Rest Token operations
-    override suspend fun insertRestToken(restToken: RestToken) {
+    override suspend fun insertRestToken(restToken: RestToken): Long =
         dao.insertRestToken(restToken)
+
+    override suspend fun deleteRestToken(restToken: RestToken) {
+        dao.deleteRestToken(restToken)
     }
 
     override fun getRestTokensForHabit(habitId: Int): Flow<List<RestToken>> =

@@ -14,6 +14,9 @@ import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.RestToken
 import io.github.furkansariboga.ayik.domain.repository.HabitRepository
+import android.content.ContentResolver
+import android.net.Uri
+import io.github.furkansariboga.ayik.util.BackupManager
 import io.github.furkansariboga.ayik.util.MilestoneNotificationHelper
 import io.github.furkansariboga.ayik.util.MilestoneUtils
 import kotlinx.coroutines.flow.Flow
@@ -60,39 +63,94 @@ class HabitViewModel @Inject constructor(
         }
     }
 
-    fun addRelapse(habit: Habit, journalNote: String = "", trigger: String = "") {
-        val now = System.currentTimeMillis()
-        val cal = Calendar.getInstance()
+    // Holds enough state to undo the most recently recorded relapse (see undoLastRelapse).
+    private data class UndoableRelapse(val relapseId: Int, val habitId: Int, val previousLastOccurrence: Long)
+    private var lastUndoableRelapse: UndoableRelapse? = null
+
+    /**
+     * Record a relapse. [timestamp] defaults to now but may be a past time (1.3); the hour
+     * and day-of-week are derived from it. The streak resets to the most recent occurrence,
+     * so logging an older relapse never shortens the current streak.
+     */
+    fun addRelapse(
+        habit: Habit,
+        timestamp: Long = System.currentTimeMillis(),
+        journalNote: String = "",
+        trigger: String = ""
+    ) {
+        val cal = Calendar.getInstance().apply { timeInMillis = timestamp }
         val hourOfDay = cal.get(Calendar.HOUR_OF_DAY)
         val dayOfWeek = when (cal.get(Calendar.DAY_OF_WEEK)) {
             Calendar.MONDAY -> 1; Calendar.TUESDAY -> 2; Calendar.WEDNESDAY -> 3
             Calendar.THURSDAY -> 4; Calendar.FRIDAY -> 5; Calendar.SATURDAY -> 6
             else -> 7 // Sunday
         }
+        val previousLastOccurrence = habit.lastOccurrenceTimestamp
+        val newLastOccurrence = maxOf(previousLastOccurrence, timestamp)
         viewModelScope.launch {
-            repository.insertRelapse(
+            val id = repository.insertRelapse(
                 Relapse(
                     habitId = habit.id,
-                    timestamp = now,
+                    timestamp = timestamp,
                     journalNote = journalNote,
                     trigger = trigger,
                     hourOfDay = hourOfDay,
                     dayOfWeek = dayOfWeek
                 )
-            )
-            repository.updateHabit(habit.copy(lastOccurrenceTimestamp = now))
+            ).toInt()
+            repository.updateHabit(habit.copy(lastOccurrenceTimestamp = newLastOccurrence))
+            lastUndoableRelapse = UndoableRelapse(id, habit.id, previousLastOccurrence)
         }
     }
 
-    fun addRestToken(habitId: Int, type: String, note: String = "") {
+    /** Undo the relapse recorded by the last [addRelapse] call (1.2). */
+    fun undoLastRelapse() {
+        val undo = lastUndoableRelapse ?: return
+        lastUndoableRelapse = null
+        viewModelScope.launch {
+            // @Delete matches on the primary key, so only the id needs to be correct.
+            repository.deleteRelapse(Relapse(id = undo.relapseId, habitId = undo.habitId, timestamp = 0))
+            repository.getHabitByIdSync(undo.habitId)?.let { habit ->
+                repository.updateHabit(habit.copy(lastOccurrenceTimestamp = undo.previousLastOccurrence))
+            }
+        }
+    }
+
+    /** Delete a single relapse from history and recompute the streak start (1.4). */
+    fun deleteRelapse(relapse: Relapse) {
+        viewModelScope.launch {
+            repository.deleteRelapse(relapse)
+            repository.getHabitByIdSync(relapse.habitId)?.let { habit ->
+                val remaining = repository.getRelapsesForHabitSync(relapse.habitId)
+                val newLast = (remaining.maxOfOrNull { it.timestamp } ?: habit.createdTimestamp)
+                    .coerceAtLeast(habit.createdTimestamp)
+                repository.updateHabit(habit.copy(lastOccurrenceTimestamp = newLast))
+            }
+        }
+    }
+
+    fun addRestToken(
+        habitId: Int,
+        type: String,
+        note: String = "",
+        timestamp: Long = System.currentTimeMillis()
+    ) {
         viewModelScope.launch {
             repository.insertRestToken(
                 RestToken(
                     habitId = habitId,
+                    timestamp = timestamp,
                     type = type,
                     note = note
                 )
             )
+        }
+    }
+
+    /** Delete a single rest token from history (1.4). */
+    fun deleteRestToken(restToken: RestToken) {
+        viewModelScope.launch {
+            repository.deleteRestToken(restToken)
         }
     }
 
@@ -112,10 +170,44 @@ class HabitViewModel @Inject constructor(
         return repository.getHabitById(id)
     }
 
-    fun checkAndAwardMilestones(habit: Habit) {
+    /** Export all data as JSON to [uri] (1.1). [onResult] is invoked with success/failure. */
+    fun exportData(resolver: ContentResolver, uri: Uri, onResult: (Boolean) -> Unit) {
         viewModelScope.launch {
-            val now = System.currentTimeMillis()
-            val cleanDays = TimeUnit.MILLISECONDS.toDays(now - habit.createdTimestamp).toInt()
+            val ok = try {
+                val json = BackupManager.export(repository)
+                resolver.openOutputStream(uri)?.use { it.write(json.toByteArray()) } ?: error("no stream")
+                true
+            } catch (_: Exception) {
+                false
+            }
+            onResult(ok)
+        }
+    }
+
+    /** Import data from a JSON backup at [uri], merging into existing data (1.1). */
+    fun importData(resolver: ContentResolver, uri: Uri, onResult: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val ok = try {
+                val text = resolver.openInputStream(uri)?.bufferedReader()?.use { it.readText() } ?: error("no stream")
+                BackupManager.import(repository, text)
+                true
+            } catch (_: Exception) {
+                false
+            }
+            onResult(ok)
+        }
+    }
+
+    // Guards against re-sweeping milestones (and its per-habit DB lookups) on every habit
+    // list emission when the clean-day count hasn't changed (6.2).
+    private val lastMilestoneCheckDays = mutableMapOf<Int, Int>()
+
+    fun checkAndAwardMilestones(habit: Habit) {
+        val now = System.currentTimeMillis()
+        val cleanDays = TimeUnit.MILLISECONDS.toDays(now - habit.createdTimestamp).toInt()
+        if (lastMilestoneCheckDays[habit.id] == cleanDays) return
+        lastMilestoneCheckDays[habit.id] = cleanDays
+        viewModelScope.launch {
             val achievedDefs = MilestoneUtils.getAchievedMilestones(application, cleanDays)
 
             for (def in achievedDefs) {

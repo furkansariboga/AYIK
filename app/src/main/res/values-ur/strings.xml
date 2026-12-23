@@ -94,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK نقشہ</string>
     <string name="widget_heatmap_large">AYIK نقشہ (بڑا)</string>
     <string name="widget_heatmap_small_desc">منی نقشے کے ساتھ کاؤنٹر</string>
-    <string name="widget_heatmap_medium_desc">8 ہفتوں کے نقشے کے ساتھ کاؤنٹر</string>
-    <string name="widget_heatmap_large_desc">12 ہفتوں کے نقشے کے ساتھ کاؤنٹر</string>
+    <string name="widget_heatmap_medium_desc">24 ہفتوں کے نقشے کے ساتھ کاؤنٹر</string>
+    <string name="widget_heatmap_large_desc">52 ہفتوں کے نقشے کے ساتھ کاؤنٹر</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 دن</string>
@@ -110,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">ویجٹ اپڈیٹ وقفہ</string>
+    <string name="widget_hide_name">ویجیٹ پر نام چھپائیں</string>
+    <string name="widget_hide_name_desc">ٹریکر کے نام کی جگہ \"موجودہ سلسلہ\" دکھاتا ہے</string>
     <string name="battery_warning_title">بیٹری استعمال کی تنبیہ</string>
     <string name="battery_warning_desc">1، 5 یا 10 منٹ کا وقفہ منتخب کرنے سے AlarmManager استعمال ہوتا ہے اور بیٹری کی کھپت نمایاں طور پر بڑھ جائے گی۔ Android ان مخصوص الارمز کو محدود بھی کر سکتا ہے۔ کیا آپ واقعی جاری رکھنا چاہتے ہیں؟</string>
     <string name="proceed">جاری رکھیں</string>

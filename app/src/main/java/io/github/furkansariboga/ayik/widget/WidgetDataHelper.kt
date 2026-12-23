@@ -6,6 +6,7 @@
 package io.github.furkansariboga.ayik.widget
 
 import android.content.Context
+import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import dagger.hilt.android.EntryPointAccessors
@@ -21,6 +22,7 @@ val Context.widgetDataStore by preferencesDataStore(name = "widget_prefs")
 object WidgetDataHelper {
 
     fun habitIdKey(appWidgetId: Int) = intPreferencesKey("widget_habit_$appWidgetId")
+    val hideNameKey = booleanPreferencesKey("widget_hide_name")
     val updateIntervalKey = intPreferencesKey("widget_update_interval")
 
     suspend fun getHabitForWidget(context: Context, appWidgetId: Int): Habit? {

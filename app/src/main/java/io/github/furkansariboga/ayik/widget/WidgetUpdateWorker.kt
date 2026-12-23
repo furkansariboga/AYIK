@@ -20,6 +20,7 @@ class WidgetUpdateWorker(appContext: Context, workerParams: WorkerParameters) :
 
     companion object {
         suspend fun updateAllWidgets(context: Context) {
+            WidgetState.refresh()
             HeatmapSmallWidget().updateAll(context)
             HeatmapMediumWidget().updateAll(context)
             HeatmapLargeWidget().updateAll(context)

@@ -65,7 +65,7 @@
                 android:resource="@xml/widget_heatmap_medium_info" />
         </receiver>
 
-        <!-- Heatmap Large Widget (5x3) -->
+        <!-- Heatmap Large Widget (4x3) -->
         <receiver
             android:name=".widget.HeatmapLargeWidgetReceiver"
             android:exported="true"

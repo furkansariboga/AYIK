@@ -94,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK মানচিত্র</string>
     <string name="widget_heatmap_large">AYIK মানচিত্র (বড়)</string>
     <string name="widget_heatmap_small_desc">মিনি মানচিত্র সহ গণক</string>
-    <string name="widget_heatmap_medium_desc">৮ সপ্তাহের মানচিত্র সহ গণক</string>
-    <string name="widget_heatmap_large_desc">১২ সপ্তাহের মানচিত্র সহ গণক</string>
+    <string name="widget_heatmap_medium_desc">২৪ সপ্তাহের মানচিত্র সহ গণক</string>
+    <string name="widget_heatmap_large_desc">৫২ সপ্তাহের মানচিত্র সহ গণক</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">১ দিন</string>
@@ -110,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">উইজেট আপডেট ব্যবধান</string>
+    <string name="widget_hide_name">উইজেটে নাম লুকান</string>
+    <string name="widget_hide_name_desc">ট্র্যাকারের নামের বদলে \"বর্তমান ধারা\" দেখায়</string>
     <string name="battery_warning_title">ব্যাটারি খরচ সতর্কতা</string>
     <string name="battery_warning_desc">১, ৫ বা ১০ মিনিটের ব্যবধান নির্বাচন করলে AlarmManager ব্যবহৃত হয় এবং ব্যাটারি খরচ উল্লেখযোগ্যভাবে বাড়বে। Android এই নির্দিষ্ট অ্যালার্মগুলো সীমিতও করতে পারে। আপনি কি নিশ্চিত যে এগিয়ে যেতে চান?</string>
     <string name="proceed">এগিয়ে যান</string>

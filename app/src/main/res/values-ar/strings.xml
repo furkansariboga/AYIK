@@ -94,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK خريطة</string>
     <string name="widget_heatmap_large">AYIK خريطة (كبير)</string>
     <string name="widget_heatmap_small_desc">عداد مع خريطة مصغرة</string>
-    <string name="widget_heatmap_medium_desc">عداد مع خريطة 8 أسابيع</string>
-    <string name="widget_heatmap_large_desc">عداد مع خريطة 12 أسبوعاً</string>
+    <string name="widget_heatmap_medium_desc">عداد مع خريطة 24 أسبوعاً</string>
+    <string name="widget_heatmap_large_desc">عداد مع خريطة 52 أسبوعاً</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">يوم واحد</string>
@@ -110,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">فترة تحديث الأداة</string>
+    <string name="widget_hide_name">إخفاء الأسماء في الأدوات</string>
+    <string name="widget_hide_name_desc">عرض \"السلسلة الحالية\" بدلاً من اسم المتتبع</string>
     <string name="battery_warning_title">تحذير استهلاك البطارية</string>
     <string name="battery_warning_desc">اختيار فترة 1 أو 5 أو 10 دقائق يستخدم AlarmManager وسيزيد من استهلاك البطارية بشكل كبير. قد يقيّد Android أيضاً هذه التنبيهات الدقيقة. هل أنت متأكد أنك تريد المتابعة؟</string>
     <string name="proceed">متابعة</string>

@@ -94,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK 热图</string>
     <string name="widget_heatmap_large">AYIK 热图（大）</string>
     <string name="widget_heatmap_small_desc">带迷你热图的计数器</string>
-    <string name="widget_heatmap_medium_desc">带8周热图的计数器</string>
-    <string name="widget_heatmap_large_desc">带12周热图的计数器</string>
+    <string name="widget_heatmap_medium_desc">带24周热图的计数器</string>
+    <string name="widget_heatmap_large_desc">带52周热图的计数器</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 天</string>
@@ -110,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">小部件更新间隔</string>
+    <string name="widget_hide_name">在小部件上隐藏名称</string>
+    <string name="widget_hide_name_desc">显示“当前连续”而不是记录名称</string>
     <string name="battery_warning_title">电池消耗警告</string>
     <string name="battery_warning_desc">选择1、5或10分钟的间隔会使用AlarmManager，并显著增加电池消耗。Android也可能限制这些精确闹钟。确定要继续吗？</string>
     <string name="proceed">继续</string>

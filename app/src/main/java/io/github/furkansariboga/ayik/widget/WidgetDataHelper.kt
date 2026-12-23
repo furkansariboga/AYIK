@@ -52,7 +52,7 @@ object WidgetDataHelper {
 
     // Shares the single Hilt-provided HabitDatabase instead of building a second Room
     // instance against the same file (1.5).
-    private fun getDatabase(context: Context): HabitDatabase {
+    fun getDatabase(context: Context): HabitDatabase {
         return EntryPointAccessors.fromApplication(
             context.applicationContext,
             WidgetEntryPoint::class.java

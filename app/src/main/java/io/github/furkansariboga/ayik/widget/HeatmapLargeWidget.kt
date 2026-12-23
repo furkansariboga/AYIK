@@ -5,11 +5,12 @@
 */
 package io.github.furkansariboga.ayik.widget
 
-import android.appwidget.AppWidgetManager
 import android.content.Context
-import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -20,48 +21,46 @@ import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.layout.*
 import androidx.glance.GlanceTheme
 import androidx.glance.text.*
-import io.github.furkansariboga.ayik.MainActivity
 import io.github.furkansariboga.ayik.R
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import io.github.furkansariboga.ayik.util.launchAppIntent
+import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
 
 class HeatmapLargeWidget : GlanceAppWidget() {
     override suspend fun provideGlance(context: Context, id: GlanceId) {
-        val appWidgetId = GlanceAppWidgetManager(context).getAppWidgetId(id)
-        val habit = WidgetDataHelper.getHabitForWidget(context, appWidgetId)
-        val name = habit?.name ?: context.getString(R.string.app_name)
-        val elapsed = if (habit != null) System.currentTimeMillis() - habit.lastOccurrenceTimestamp else 0L
-        val days = TimeUnit.MILLISECONDS.toDays(elapsed)
-        val hours = TimeUnit.MILLISECONDS.toHours(elapsed) % 24
-        val minutes = TimeUnit.MILLISECONDS.toMinutes(elapsed) % 60
-
-        val relapses = if (habit != null) WidgetDataHelper.getRelapsesForHabit(context, habit.id) else emptyList()
-        val restTokens = if (habit != null) WidgetDataHelper.getRestTokensForHabit(context, habit.id) else emptyList()
-
-        val bitmap = if (habit != null) {
-            val isDark = (context.resources.configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            WidgetHeatmapRenderer.render(
-                createdTimestamp = habit.createdTimestamp,
-                relapses = relapses,
-                restTokens = restTokens,
-                widthPx = 960,
-                heightPx = 320,
-                weeks = 52,
-                isDarkMode = isDark
-            )
-        } else null
+        val states = WidgetState.observe(context, GlanceAppWidgetManager(context).getAppWidgetId(id))
+        val initial = states.first()
 
         provideContent {
+            val state by states.collectAsState(initial)
+            val habit = state.habit
+            val name = habit?.name ?: context.getString(R.string.app_name)
+            val days = TimeUnit.MILLISECONDS.toDays(state.elapsed)
+            val hours = TimeUnit.MILLISECONDS.toHours(state.elapsed) % 24
+            val minutes = TimeUnit.MILLISECONDS.toMinutes(state.elapsed) % 60
+            val isDark = (context.resources.configuration.uiMode and
+                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
+            val bitmap = remember(habit, state.relapses, state.restTokens, isDark, state.now / 3_600_000L) {
+                habit?.let {
+                    WidgetHeatmapRenderer.render(
+                        createdTimestamp = it.createdTimestamp,
+                        relapses = state.relapses,
+                        restTokens = state.restTokens,
+                        widthPx = 960,
+                        heightPx = 320,
+                        weeks = 52,
+                        isDarkMode = isDark
+                    )
+                }
+            }
+
             GlanceTheme {
                 LargeContent(
                     name = name,
                     days = days,
                     hours = hours,
                     minutes = minutes,
-                    relapseCount = relapses.size,
+                    relapseCount = state.relapses.size,
                     bitmap = bitmap
                 )
             }
@@ -84,7 +83,7 @@ private fun LargeContent(
             .fillMaxSize()
             .cornerRadius(16.dp)
             .background(GlanceTheme.colors.surface)
-            .clickable(actionStartActivity(Intent(context, MainActivity::class.java)))
+            .clickable(actionStartActivity(launchAppIntent(context)))
             .padding(horizontal = 12.dp, vertical = 8.dp)
     ) {
         // Header: name + streak | relapse count
@@ -169,19 +168,4 @@ private fun LegendDot(color: Color, label: String) {
 
 class HeatmapLargeWidgetReceiver : GlanceAppWidgetReceiver() {
     override val glanceAppWidget: GlanceAppWidget = HeatmapLargeWidget()
-
-    override fun onUpdate(
-        context: Context,
-        appWidgetManager: AppWidgetManager,
-        appWidgetIds: IntArray
-    ) {
-        val result = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                glanceAppWidget.updateAll(context)
-            } finally {
-                result.finish()
-            }
-        }
-    }
 }

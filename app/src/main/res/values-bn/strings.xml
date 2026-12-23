@@ -227,4 +227,21 @@
     <string name="source_code">সোর্স কোড</string>
     <string name="source_code_desc">AYIK একটি মুক্ত সফটওয়্যার (GPL v3)। সোর্স দেখুন।</string>
     <string name="version">সংস্করণ</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">এখন আমার খুব ইচ্ছে করছে</string>
+    <string name="urge_title">আপনি এটি খেয়াল করেছেন। এটি সাহায্য করে।</string>
+    <string name="urge_intro">সময় দিলে ইচ্ছেটা সাধারণত কমে আসে। চলুন পাঁচ মিনিট অপেক্ষা করি। এটি লিখে রাখলে আপনার স্ট্রিক বদলায় না।</string>
+    <string name="urge_intensity">ইচ্ছেটা কতটা তীব্র?</string>
+    <string name="urge_intensity_value">তীব্রতা: %1$d/5</string>
+    <string name="urge_start">পাঁচ মিনিট অপেক্ষা করুন</string>
+    <string name="urge_breathe">বৃত্ত বড় হলে শ্বাস নিন, ছোট হলে শ্বাস ছাড়ুন।</string>
+    <string name="urge_time_up">পাঁচ মিনিট হয়ে গেছে। এখন কেমন লাগছে?</string>
+    <string name="urge_passed">কেটে গেছে</string>
+    <string name="urge_wait_more">আরও পাঁচ মিনিট অপেক্ষা করুন</string>
+    <string name="urge_relapsed">রিল্যাপ্স হয়েছে</string>
+    <string name="urge_history">ইচ্ছের মুহূর্ত</string>
+    <string name="urge_summary">লেখা হয়েছে: %1$d · কেটে গেছে: %2$d</string>
+    <string name="confirm_delete_urge">এই এন্ট্রি মুছবেন? আপনার স্ট্রিক বদলাবে না।</string>
+    <string name="use_device_lock">ডিভাইসের স্ক্রিন লক ব্যবহার করুন</string>
 </resources>

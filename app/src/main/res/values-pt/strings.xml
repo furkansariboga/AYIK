@@ -227,4 +227,21 @@
     <string name="source_code">Código-fonte</string>
     <string name="source_code_desc">O AYIK é software livre (GPL v3). Ver o código-fonte.</string>
     <string name="version">Versão</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">Estou com vontade agora</string>
+    <string name="urge_title">Você percebeu a vontade. Isso ajuda.</string>
+    <string name="urge_intro">A vontade costuma diminuir com o tempo. Vamos esperar cinco minutos. Registrar não afeta sua sequência.</string>
+    <string name="urge_intensity">Qual é a intensidade?</string>
+    <string name="urge_intensity_value">Intensidade: %1$d/5</string>
+    <string name="urge_start">Esperar cinco minutos</string>
+    <string name="urge_breathe">Inspire quando o círculo crescer e expire quando diminuir.</string>
+    <string name="urge_time_up">Cinco minutos se passaram. Como você se sente agora?</string>
+    <string name="urge_passed">Passou</string>
+    <string name="urge_wait_more">Esperar mais cinco minutos</string>
+    <string name="urge_relapsed">Tive uma recaída</string>
+    <string name="urge_history">Momentos de vontade</string>
+    <string name="urge_summary">Registrados: %1$d · Superados: %2$d</string>
+    <string name="confirm_delete_urge">Excluir este registro? Sua sequência não muda.</string>
+    <string name="use_device_lock">Usar o bloqueio do dispositivo</string>
 </resources>

@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -30,6 +31,7 @@ import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.RestToken
+import io.github.furkansariboga.ayik.domain.model.Urge
 import io.github.furkansariboga.ayik.presentation.components.MilestoneBadge
 import io.github.furkansariboga.ayik.presentation.components.RelapseAnalyticsView
 import io.github.furkansariboga.ayik.ui.theme.*
@@ -46,8 +48,10 @@ fun StatsBottomSheet(
     relapses: List<Relapse>,
     restTokens: List<RestToken>,
     milestones: List<Milestone>,
+    urges: List<Urge>,
     onDeleteRelapse: (Relapse) -> Unit = {},
     onDeleteRestToken: (RestToken) -> Unit = {},
+    onDeleteUrge: (Urge) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val context = LocalContext.current
@@ -56,6 +60,7 @@ fun StatsBottomSheet(
 
     var relapseToDelete by remember { mutableStateOf<Relapse?>(null) }
     var restTokenToDelete by remember { mutableStateOf<RestToken?>(null) }
+    var urgeToDelete by remember { mutableStateOf<Urge?>(null) }
 
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
@@ -146,6 +151,30 @@ fun StatsBottomSheet(
                 }
             }
 
+            // Urges
+            if (urges.isNotEmpty()) {
+                item {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    Text(stringResource(R.string.urge_history), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp))
+                    Text(stringResource(R.string.urge_summary, urges.size, urges.count { it.outcome == Urge.OUTCOME_PASSED }), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                items(urges.take(10), key = { "urge_${it.id}" }) { urge ->
+                    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), shape = RoundedCornerShape(12.dp)) {
+                        Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(sdf.format(Date(urge.timestamp)), style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+                                Text(stringResource(R.string.urge_intensity_value, urge.intensity), style = MaterialTheme.typography.bodySmall)
+                                if (urge.trigger.isNotBlank()) { Text("${stringResource(R.string.trigger_label)}: ${Triggers.label(context, urge.trigger)}", style = MaterialTheme.typography.bodySmall) }
+                                if (urge.outcome == Urge.OUTCOME_PASSED) { Text(stringResource(R.string.urge_passed), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.primary) }
+                            }
+                            IconButton(onClick = { urgeToDelete = urge }) {
+                                Icon(Icons.Default.Delete, stringResource(R.string.delete_entry), Modifier.size(20.dp), tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+
             // Rest Tokens
             if (restTokens.isNotEmpty()) {
                 item { HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp)); Text(stringResource(R.string.rest_token_history), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, modifier = Modifier.padding(top = 4.dp)) }
@@ -173,7 +202,7 @@ fun StatsBottomSheet(
                 itemsIndexed(relapses) { index, relapse ->
                     val (bgColor, textColor) = when { index < 3 -> RelapseRedLight to RelapseRed; index < 5 -> RelapseYellowLight to RelapseYellow; index < 10 -> RelapseGreenLight to RelapseGreen; else -> MaterialTheme.colorScheme.surfaceVariant to MaterialTheme.colorScheme.onSurfaceVariant }
                     var visible by remember { mutableStateOf(false) }; LaunchedEffect(Unit) { visible = true }
-                    AnimatedVisibility(visible = visible, enter = fadeIn(tween(300, delayMillis = index * 50)) + slideInVertically(tween(300, delayMillis = index * 50)) { it / 2 }) {
+                    AnimatedVisibility(visible = visible, enter = fadeIn(tween(300, delayMillis = index.coerceAtMost(5) * 50)) + slideInVertically(tween(300, delayMillis = index.coerceAtMost(5) * 50)) { it / 2 }) {
                         Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = bgColor), shape = RoundedCornerShape(12.dp)) {
                             Row(modifier = Modifier.padding(12.dp), verticalAlignment = Alignment.CenterVertically) {
                                 Column(modifier = Modifier.weight(1f)) {
@@ -207,6 +236,19 @@ fun StatsBottomSheet(
                 Button(onClick = { onDeleteRelapse(relapse); relapseToDelete = null }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.delete)) }
             },
             dismissButton = { OutlinedButton(onClick = { relapseToDelete = null }) { Text(stringResource(R.string.cancel)) } }
+        )
+    }
+
+    urgeToDelete?.let { urge ->
+        AlertDialog(
+            onDismissRequest = { urgeToDelete = null },
+            icon = { Icon(Icons.Default.Delete, null, tint = MaterialTheme.colorScheme.error) },
+            title = { Text(stringResource(R.string.delete_entry), fontWeight = FontWeight.Bold) },
+            text = { Text(stringResource(R.string.confirm_delete_urge)) },
+            confirmButton = {
+                Button(onClick = { onDeleteUrge(urge); urgeToDelete = null }, colors = ButtonDefaults.buttonColors(containerColor = MaterialTheme.colorScheme.error)) { Text(stringResource(R.string.delete)) }
+            },
+            dismissButton = { OutlinedButton(onClick = { urgeToDelete = null }) { Text(stringResource(R.string.cancel)) } }
         )
     }
 

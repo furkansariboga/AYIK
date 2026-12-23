@@ -61,15 +61,13 @@ fun SettingsScreen(
     )
 
     val currentLocales = AppCompatDelegate.getApplicationLocales()
-    val currentLocale = if (!currentLocales.isEmpty) {
-        val firstLocale = currentLocales.get(0)
-        if (firstLocale?.language == "zh") {
-            if (firstLocale.script == "Hant" || firstLocale.country == "TW" || firstLocale.country == "HK") "zh-Hant" else "zh-Hans"
-        } else {
-            val lang = firstLocale?.language ?: "en"
-            if (lang == "in") "id" else lang
-        }
-    } else "en"
+    // Without a choice in the app, the system language is in use.
+    val activeLocale = currentLocales.get(0) ?: context.resources.configuration.locales.get(0)
+    val currentLocale = when (activeLocale.language) {
+        "zh" -> if (activeLocale.script == "Hant" || activeLocale.country in listOf("TW", "HK", "MO")) "zh-Hant" else "zh-Hans"
+        "in" -> "id"
+        else -> activeLocale.language
+    }
 
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }

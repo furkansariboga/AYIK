@@ -17,42 +17,87 @@
 */
 package io.github.furkansariboga.ayik.security
 
+import android.app.KeyguardManager
 import android.content.Context
 import android.content.SharedPreferences
+import android.os.SystemClock
+import android.provider.Settings
+import android.security.keystore.KeyPermanentlyInvalidatedException
+import android.util.Log
 import androidx.biometric.BiometricManager
 import androidx.security.crypto.EncryptedSharedPreferences
 import androidx.security.crypto.MasterKey
-import java.security.MessageDigest
+import javax.crypto.AEADBadTagException
 
-class SecurityManager(context: Context) {
+class SecurityManager(private val context: Context) {
 
     companion object {
+        private const val TAG = "SecurityManager"
         private const val PREF_NAME = "ayik_security_prefs"
+        private const val FALLBACK_PREF_NAME = "ayik_security_fallback"
+        private const val STATUS_PREF_NAME = "ayik_lock_status"
         private const val KEY_LOCK_ENABLED = "lock_enabled"
         private const val KEY_LOCK_TYPE = "lock_type" // "biometric", "pin", "password"
         private const val KEY_CREDENTIAL_HASH = "credential_hash"
         private const val KEY_HIDE_RECENTS = "hide_recents"
         private const val KEY_FAILED_ATTEMPTS = "failed_attempts"
-        private const val KEY_LOCKOUT_UNTIL = "lockout_until"
+        private const val KEY_LOCKOUT_DURATION = "lockout_duration"
+        private const val KEY_LOCKOUT_STARTED = "lockout_started"
+        private const val KEY_LOCKOUT_BOOT = "lockout_boot"
 
         const val LOCK_TYPE_BIOMETRIC = "biometric"
         const val LOCK_TYPE_PIN = "pin"
         const val LOCK_TYPE_PASSWORD = "password"
-
-        // Attempt throttling (2.2). Hashing/encryption itself is intentionally unchanged.
-        private const val MAX_ATTEMPTS_BEFORE_LOCKOUT = 5
-        private const val LOCKOUT_BASE_MS = 30_000L     // 30s after the 5th failure
-        private const val MAX_LOCKOUT_MS = 300_000L     // capped at 5 minutes
     }
 
-    private val masterKey = MasterKey.Builder(context)
-        .setKeyScheme(MasterKey.KeyScheme.AES256_GCM)
-        .build()
+    // Unencrypted copy of "is the lock on", readable when the encrypted file is not.
+    private val status = context.getSharedPreferences(STATUS_PREF_NAME, Context.MODE_PRIVATE)
 
-    private val prefs: SharedPreferences = EncryptedSharedPreferences.create(
+    private val prefs: SharedPreferences = openPrefs()
+
+    /** True from unlocking until the app goes to the background. Never saved. */
+    var isSessionUnlocked: Boolean = false
+
+    private fun openPrefs(): SharedPreferences {
+        val opened = tryOpen() ?: tryOpen() // a busy keystore often works on the second try
+        if (opened != null) {
+            // The status can only be ahead of the file after a recovery: keep the app locked.
+            if (status.getBoolean(KEY_LOCK_ENABLED, false)) requireLock(opened)
+            status.edit().putBoolean(KEY_LOCK_ENABLED, opened.getBoolean(KEY_LOCK_ENABLED, false)).apply()
+            return opened
+        }
+        // Not readable now, so the PIN cannot be checked. Do not crash, and leave the encrypted
+        // file alone: the next start tries it again. Until then the device's own screen lock
+        // protects the app. A device without a screen lock has nothing to ask for.
+        val fallback = context.getSharedPreferences(FALLBACK_PREF_NAME, Context.MODE_PRIVATE)
+        fallback.edit().clear().apply()
+        if (status.getBoolean(KEY_LOCK_ENABLED, false)) requireLock(fallback)
+        return fallback
+    }
+
+    private fun requireLock(target: SharedPreferences) {
+        if (target.getBoolean(KEY_LOCK_ENABLED, false)) return
+        target.edit().putBoolean(KEY_LOCK_ENABLED, true).putString(KEY_LOCK_TYPE, LOCK_TYPE_BIOMETRIC).apply()
+    }
+
+    private fun tryOpen(): SharedPreferences? = try {
+        createEncryptedPrefs().also { it.getBoolean(KEY_LOCK_ENABLED, false) }
+    } catch (e: Exception) {
+        Log.w(TAG, "Lock settings are not readable", e)
+        if (isDamaged(e)) context.deleteSharedPreferences(PREF_NAME)
+        null
+    }
+
+    /** True if the stored data can never be decrypted again, for example after a key loss. */
+    private fun isDamaged(e: Throwable): Boolean = generateSequence(e) { it.cause }.any {
+        it is AEADBadTagException || it is KeyPermanentlyInvalidatedException ||
+                it.javaClass.simpleName == "InvalidProtocolBufferException"
+    }
+
+    private fun createEncryptedPrefs(): SharedPreferences = EncryptedSharedPreferences.create(
         context,
         PREF_NAME,
-        masterKey,
+        MasterKey.Builder(context).setKeyScheme(MasterKey.KeyScheme.AES256_GCM).build(),
         EncryptedSharedPreferences.PrefKeyEncryptionScheme.AES256_SIV,
         EncryptedSharedPreferences.PrefValueEncryptionScheme.AES256_GCM
     )
@@ -70,25 +115,36 @@ class SecurityManager(context: Context) {
 
     // --- Failed-attempt throttling (2.2) ---
 
-    /** Milliseconds remaining in the current lockout, or 0 if not locked out. */
-    fun lockoutRemainingMillis(): Long =
-        (prefs.getLong(KEY_LOCKOUT_UNTIL, 0L) - System.currentTimeMillis()).coerceAtLeast(0L)
+    private fun bootCount(): Int = Settings.Global.getInt(context.contentResolver, Settings.Global.BOOT_COUNT, 0)
 
-    /** Record a failed unlock attempt; applies an escalating lockout past the threshold. */
-    fun registerFailedAttempt() {
-        val attempts = prefs.getInt(KEY_FAILED_ATTEMPTS, 0) + 1
-        val editor = prefs.edit().putInt(KEY_FAILED_ATTEMPTS, attempts)
-        if (attempts >= MAX_ATTEMPTS_BEFORE_LOCKOUT) {
-            val shift = (attempts - MAX_ATTEMPTS_BEFORE_LOCKOUT).coerceAtMost(20)
-            val backoff = (LOCKOUT_BASE_MS shl shift).coerceAtMost(MAX_LOCKOUT_MS)
-            editor.putLong(KEY_LOCKOUT_UNTIL, System.currentTimeMillis() + backoff)
-        }
-        editor.apply()
+    /** Milliseconds until another attempt is allowed, or 0 if not locked out. */
+    fun lockoutRemainingMillis(): Long {
+        val duration = prefs.getLong(KEY_LOCKOUT_DURATION, 0L)
+        if (duration == 0L) return 0L
+        return LockoutPolicy.remaining(
+            duration = duration,
+            startedAt = prefs.getLong(KEY_LOCKOUT_STARTED, 0L),
+            startedBoot = prefs.getInt(KEY_LOCKOUT_BOOT, 0),
+            now = SystemClock.elapsedRealtime(),
+            currentBoot = bootCount()
+        )
     }
 
-    /** Clear the failed-attempt counter and any lockout (call on a successful unlock). */
+    /** Records a failed attempt and, past the threshold, sets an escalating lockout. */
+    fun registerFailedAttempt() {
+        val attempts = prefs.getInt(KEY_FAILED_ATTEMPTS, 0) + 1
+        prefs.edit()
+            .putInt(KEY_FAILED_ATTEMPTS, attempts)
+            .putLong(KEY_LOCKOUT_DURATION, LockoutPolicy.durationAfter(attempts))
+            .putLong(KEY_LOCKOUT_STARTED, SystemClock.elapsedRealtime())
+            .putInt(KEY_LOCKOUT_BOOT, bootCount())
+            .apply()
+    }
+
+    /** Clears the failure counter after a successful unlock. */
     fun resetFailedAttempts() {
-        prefs.edit().remove(KEY_FAILED_ATTEMPTS).remove(KEY_LOCKOUT_UNTIL).apply()
+        prefs.edit().remove(KEY_FAILED_ATTEMPTS).remove(KEY_LOCKOUT_DURATION)
+            .remove(KEY_LOCKOUT_STARTED).remove(KEY_LOCKOUT_BOOT).apply()
     }
 
     fun isBiometricAvailable(context: Context): Boolean {
@@ -97,15 +153,20 @@ class SecurityManager(context: Context) {
                 BiometricManager.BIOMETRIC_SUCCESS
     }
 
+    /** True if the device itself has a PIN, pattern or password. */
+    fun isDeviceSecure(): Boolean =
+        (context.getSystemService(Context.KEYGUARD_SERVICE) as KeyguardManager).isDeviceSecure
+
+    /** Turns the lock on. With a [credential] this is slow: call it off the main thread. */
     fun enableLock(type: String, credential: String? = null) {
+        val hash = credential?.let { CredentialHasher.hash(it) }
         prefs.edit().apply {
             putBoolean(KEY_LOCK_ENABLED, true)
             putString(KEY_LOCK_TYPE, type)
-            if (credential != null) {
-                putString(KEY_CREDENTIAL_HASH, hashCredential(credential))
-            }
+            if (hash != null) putString(KEY_CREDENTIAL_HASH, hash) else remove(KEY_CREDENTIAL_HASH)
             apply()
         }
+        status.edit().putBoolean(KEY_LOCK_ENABLED, true).apply()
     }
 
     fun disableLock() {
@@ -115,16 +176,16 @@ class SecurityManager(context: Context) {
             remove(KEY_CREDENTIAL_HASH)
             apply()
         }
+        status.edit().putBoolean(KEY_LOCK_ENABLED, false).apply()
     }
 
+    /** Checks a PIN/password. This is slow: call it off the main thread. */
     fun validateCredential(input: String): Boolean {
-        val storedHash = prefs.getString(KEY_CREDENTIAL_HASH, null) ?: return false
-        return hashCredential(input) == storedHash
-    }
-
-    private fun hashCredential(credential: String): String {
-        val digest = MessageDigest.getInstance("SHA-256")
-        val hashBytes = digest.digest(credential.toByteArray(Charsets.UTF_8))
-        return hashBytes.joinToString("") { "%02x".format(it) }
+        val stored = prefs.getString(KEY_CREDENTIAL_HASH, null) ?: return false
+        val valid = CredentialHasher.verify(input, stored)
+        if (valid && CredentialHasher.isLegacy(stored)) {
+            prefs.edit().putString(KEY_CREDENTIAL_HASH, CredentialHasher.hash(input)).apply()
+        }
+        return valid
     }
 }

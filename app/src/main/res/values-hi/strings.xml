@@ -227,4 +227,21 @@
     <string name="source_code">स्रोत कोड</string>
     <string name="source_code_desc">AYIK मुफ्त सॉफ्टवेयर है (GPL v3)। स्रोत देखें।</string>
     <string name="version">संस्करण</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">अभी मुझे तलब हो रही है</string>
+    <string name="urge_title">आपने इसे पहचाना। इससे मदद मिलती है।</string>
+    <string name="urge_intro">तलब आमतौर पर समय के साथ कम हो जाती है। आइए पाँच मिनट रुकें। इसे दर्ज करने से आपकी स्ट्रीक नहीं बदलती।</string>
+    <string name="urge_intensity">यह कितनी तेज़ है?</string>
+    <string name="urge_intensity_value">तीव्रता: %1$d/5</string>
+    <string name="urge_start">पाँच मिनट रुकें</string>
+    <string name="urge_breathe">घेरा बढ़े तो साँस लें, घटे तो साँस छोड़ें।</string>
+    <string name="urge_time_up">पाँच मिनट हो गए। अब आप कैसा महसूस कर रहे हैं?</string>
+    <string name="urge_passed">तलब चली गई</string>
+    <string name="urge_wait_more">पाँच मिनट और रुकें</string>
+    <string name="urge_relapsed">रिलैप्स हो गया</string>
+    <string name="urge_history">तलब के पल</string>
+    <string name="urge_summary">दर्ज: %1$d · गुज़र गईं: %2$d</string>
+    <string name="confirm_delete_urge">यह प्रविष्टि हटाएँ? आपकी स्ट्रीक नहीं बदलेगी।</string>
+    <string name="use_device_lock">डिवाइस का स्क्रीन लॉक इस्तेमाल करें</string>
 </resources>

@@ -35,7 +35,15 @@ class AppPreferences @Inject constructor(@ApplicationContext context: Context) {
         get() = prefs.getBoolean(KEY_ONBOARDING_COMPLETE, false)
         set(value) { prefs.edit().putBoolean(KEY_ONBOARDING_COMPLETE, value).apply() }
 
+    // Saved with the install time: a backup restored on a new phone must not suppress the question.
+    private val installTime = context.packageManager.getPackageInfo(context.packageName, 0).firstInstallTime
+
+    var notificationPermissionAsked: Boolean
+        get() = prefs.getLong(KEY_NOTIFICATION_PERMISSION_ASKED, 0L) == installTime
+        set(value) { prefs.edit().putLong(KEY_NOTIFICATION_PERMISSION_ASKED, if (value) installTime else 0L).apply() }
+
     private companion object {
+        const val KEY_NOTIFICATION_PERMISSION_ASKED = "notification_permission_asked_for_install"
         const val KEY_THEME = "theme_mode"
         const val KEY_DYNAMIC_COLOR = "dynamic_color"
         const val KEY_ONBOARDING_COMPLETE = "onboarding_complete"

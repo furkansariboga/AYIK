@@ -5,6 +5,13 @@
 */
 package io.github.furkansariboga.ayik.presentation.lock
 
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import android.os.Build
+import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -23,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -49,18 +58,46 @@ fun LockScreen(securityManager: SecurityManager, onUnlocked: () -> Unit) {
     val isLockedOut = lockoutRemaining > 0
 
     // Validates a typed credential, applying throttling and clearing it on success.
+    val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    var checking by remember { mutableStateOf(false) }
     val tryCredential: (String, String) -> Unit = { input, incorrectMsg ->
-        when {
-            securityManager.lockoutRemainingMillis() > 0 -> { /* ignore while locked out */ }
-            securityManager.validateCredential(input) -> { securityManager.resetFailedAttempts(); onUnlocked() }
-            else -> { securityManager.registerFailedAttempt(); errorMessage = incorrectMsg }
+        if (!checking && securityManager.lockoutRemainingMillis() == 0L) {
+            checking = true
+            scope.launch {
+                val valid = withContext(Dispatchers.Default) { securityManager.validateCredential(input) }
+                checking = false
+                if (valid) {
+                    securityManager.resetFailedAttempts()
+                    // The user may have left the app during the check: then it stays locked.
+                    if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) onUnlocked()
+                } else {
+                    securityManager.registerFailedAttempt()
+                    lockoutRemaining = securityManager.lockoutRemainingMillis()
+                    errorMessage = incorrectMsg
+                }
+            }
+        }
+    }
+
+    // Set when the sensor cannot be used, so that the user is never locked out for good.
+    var useDeviceCredential by remember { mutableStateOf(false) }
+    val authenticate: () -> Unit = {
+        val biometricUsable = securityManager.isBiometricAvailable(context) && !useDeviceCredential
+        if (!biometricUsable && !securityManager.isDeviceSecure()) {
+            // The fingerprints and the device's screen lock were removed. That needs the device
+            // PIN, so the owner did it, and nothing is left to authenticate with.
+            onUnlocked()
+        } else {
+            showAuthPrompt(context as FragmentActivity, biometricUsable, onUnlocked) { message, sensorUnusable ->
+                errorMessage = message
+                if (sensorUnusable) useDeviceCredential = true
+            }
         }
     }
 
     LaunchedEffect(lockType) {
-        if (lockType == SecurityManager.LOCK_TYPE_BIOMETRIC) {
-            showBiometricPrompt(context as FragmentActivity, onUnlocked) { errorMessage = it }
-        }
+        if (lockType == SecurityManager.LOCK_TYPE_BIOMETRIC) authenticate()
     }
 
     var visible by remember { mutableStateOf(false) }
@@ -68,7 +105,7 @@ fun LockScreen(securityManager: SecurityManager, onUnlocked: () -> Unit) {
 
     Surface(modifier = Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
         Column(
-            modifier = Modifier.fillMaxSize().padding(32.dp),
+            modifier = Modifier.fillMaxSize().safeDrawingPadding().verticalScroll(rememberScrollState()).padding(32.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center
         ) {
@@ -94,18 +131,18 @@ fun LockScreen(securityManager: SecurityManager, onUnlocked: () -> Unit) {
             when (lockType) {
                 SecurityManager.LOCK_TYPE_PIN -> PinInput(
                     onPinEntered = { tryCredential(it, context.getString(R.string.incorrect_pin)) },
-                    enabled = !isLockedOut,
+                    enabled = !isLockedOut && !checking,
                     errorMessage = errorMessage, onErrorDismissed = { errorMessage = null }
                 )
                 SecurityManager.LOCK_TYPE_PASSWORD -> PasswordInput(
                     onPasswordEntered = { tryCredential(it, context.getString(R.string.incorrect_password)) },
-                    enabled = !isLockedOut,
+                    enabled = !isLockedOut && !checking,
                     errorMessage = errorMessage, onErrorDismissed = { errorMessage = null }
                 )
                 SecurityManager.LOCK_TYPE_BIOMETRIC -> {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        FilledTonalButton(onClick = { showBiometricPrompt(context as FragmentActivity, onUnlocked) { errorMessage = it } }) {
-                            Icon(Icons.Default.Lock, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.use_biometric))
+                        FilledTonalButton(onClick = { errorMessage = null; authenticate() }) {
+                            Icon(Icons.Default.Lock, null); Spacer(Modifier.width(8.dp)); Text(stringResource(if (useDeviceCredential) R.string.use_device_lock else R.string.use_biometric))
                         }
                         errorMessage?.let { Spacer(Modifier.height(8.dp)); Text(it, color = MaterialTheme.colorScheme.error, style = MaterialTheme.typography.bodySmall) }
                     }
@@ -156,14 +193,42 @@ private fun PasswordInput(onPasswordEntered: (String) -> Unit, enabled: Boolean 
     }
 }
 
-private fun showBiometricPrompt(activity: FragmentActivity, onSuccess: () -> Unit, onError: (String) -> Unit) {
-    val executor = ContextCompat.getMainExecutor(activity)
+/**
+ * Asks for a fingerprint, or for the device's own PIN/pattern when [biometric] is false.
+ * [onError] also tells whether the sensor cannot be used at the moment.
+ */
+private fun showAuthPrompt(
+    activity: FragmentActivity,
+    biometric: Boolean,
+    onSuccess: () -> Unit,
+    onError: (message: String?, sensorUnusable: Boolean) -> Unit
+) {
     val callback = object : BiometricPrompt.AuthenticationCallback() {
         override fun onAuthenticationSucceeded(result: BiometricPrompt.AuthenticationResult) { onSuccess() }
-        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) { if (errorCode != BiometricPrompt.ERROR_USER_CANCELED && errorCode != BiometricPrompt.ERROR_NEGATIVE_BUTTON) onError(errString.toString()) }
-        override fun onAuthenticationFailed() { onError(activity.getString(R.string.biometric_failed)) }
+        override fun onAuthenticationError(errorCode: Int, errString: CharSequence) {
+            when (errorCode) {
+                BiometricPrompt.ERROR_USER_CANCELED, BiometricPrompt.ERROR_NEGATIVE_BUTTON, BiometricPrompt.ERROR_CANCELED -> {}
+                BiometricPrompt.ERROR_LOCKOUT, BiometricPrompt.ERROR_LOCKOUT_PERMANENT,
+                BiometricPrompt.ERROR_HW_UNAVAILABLE, BiometricPrompt.ERROR_HW_NOT_PRESENT,
+                BiometricPrompt.ERROR_NO_BIOMETRICS, BiometricPrompt.ERROR_UNABLE_TO_PROCESS ->
+                    onError(errString.toString(), true)
+                else -> onError(errString.toString(), false)
+            }
+        }
+        override fun onAuthenticationFailed() { onError(activity.getString(R.string.biometric_failed), false) }
     }
-    val prompt = BiometricPrompt(activity, executor, callback)
-    val promptInfo = BiometricPrompt.PromptInfo.Builder().setTitle(activity.getString(R.string.app_name)).setSubtitle(activity.getString(R.string.unlock_app)).setNegativeButtonText(activity.getString(R.string.cancel)).build()
-    prompt.authenticate(promptInfo)
+    val info = BiometricPrompt.PromptInfo.Builder()
+        .setTitle(activity.getString(R.string.app_name))
+        .setSubtitle(activity.getString(R.string.unlock_app))
+    if (biometric) {
+        info.setAllowedAuthenticators(BiometricManager.Authenticators.BIOMETRIC_STRONG)
+            .setNegativeButtonText(activity.getString(R.string.cancel))
+    } else {
+        // DEVICE_CREDENTIAL alone is not supported before Android 11.
+        info.setAllowedAuthenticators(
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) BiometricManager.Authenticators.DEVICE_CREDENTIAL
+            else BiometricManager.Authenticators.BIOMETRIC_WEAK or BiometricManager.Authenticators.DEVICE_CREDENTIAL
+        )
+    }
+    BiometricPrompt(activity, ContextCompat.getMainExecutor(activity), callback).authenticate(info.build())
 }

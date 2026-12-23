@@ -23,12 +23,11 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.NavController
 import androidx.navigation.NavType
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
@@ -44,7 +43,7 @@ import io.github.furkansariboga.ayik.presentation.info.HelpResourcesScreen
 import io.github.furkansariboga.ayik.presentation.info.LicensesScreen
 import io.github.furkansariboga.ayik.presentation.info.PrivacyPolicyScreen
 import io.github.furkansariboga.ayik.presentation.info.TermsScreen
-import io.github.furkansariboga.ayik.presentation.lock.LockScreen
+import io.github.furkansariboga.ayik.presentation.lock.AppLockGate
 import io.github.furkansariboga.ayik.presentation.lock.SetupLockScreen
 import io.github.furkansariboga.ayik.presentation.navigation.Screen
 import io.github.furkansariboga.ayik.presentation.onboarding.OnboardingScreen
@@ -52,6 +51,7 @@ import io.github.furkansariboga.ayik.presentation.settings.SettingsScreen
 import io.github.furkansariboga.ayik.security.SecurityManager
 import io.github.furkansariboga.ayik.ui.theme.AYIKTheme
 import io.github.furkansariboga.ayik.ui.theme.ThemeMode
+import io.github.furkansariboga.ayik.util.MilestoneCheckWorker
 import io.github.furkansariboga.ayik.util.MilestoneNotificationHelper
 import io.github.furkansariboga.ayik.widget.WidgetUpdateManager
 import io.github.furkansariboga.ayik.widget.WidgetDataHelper
@@ -72,6 +72,8 @@ class MainActivity : AppCompatActivity() {
         enableEdgeToEdge()
 
         MilestoneNotificationHelper.createNotificationChannel(this)
+
+        MilestoneCheckWorker.schedule(this)
 
         // Initialize widget update schedule
         lifecycleScope.launch {
@@ -98,25 +100,10 @@ class MainActivity : AppCompatActivity() {
                         onboardingDone = true
                     })
                 } else {
-                    var isUnlocked by remember { mutableStateOf(!securityManager.isLockEnabled) }
-
-                    // Re-lock when the app is backgrounded (2.3).
-                    val lifecycleOwner = LocalLifecycleOwner.current
-                    DisposableEffect(lifecycleOwner) {
-                        val observer = LifecycleEventObserver { _, event ->
-                            if (event == Lifecycle.Event.ON_STOP && securityManager.isLockEnabled) {
-                                isUnlocked = false
-                            }
-                        }
-                        lifecycleOwner.lifecycle.addObserver(observer)
-                        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
-                    }
-
-                    if (!isUnlocked) {
-                        LockScreen(securityManager = securityManager, onUnlocked = { isUnlocked = true })
-                    } else {
+                    AppLockGate(securityManager) {
                         AppContent(
                             securityManager = securityManager,
+                            appPreferences = appPreferences,
                             themeMode = themeMode,
                             onThemeModeChange = { appPreferences.themeMode = it; themeMode = it },
                             dynamicColor = dynamicColor,
@@ -131,10 +118,16 @@ class MainActivity : AppCompatActivity() {
     }
 }
 
+/** Ignores a second tap during the exit animation, which would also close the screen below. */
+private fun NavController.goBack() {
+    if (currentBackStackEntry?.lifecycle?.currentState?.isAtLeast(Lifecycle.State.RESUMED) == true) popBackStack()
+}
+
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun AppContent(
     securityManager: SecurityManager,
+    appPreferences: AppPreferences,
     themeMode: ThemeMode,
     onThemeModeChange: (ThemeMode) -> Unit,
     dynamicColor: Boolean,
@@ -199,15 +192,15 @@ private fun AppContent(
             popExitTransition = { fadeOut(tween(200)) + slideOutHorizontally(tween(200)) { it / 4 } }
         ) {
             composable(Screen.Dashboard.route) {
-                DashboardScreen(viewModel = viewModel, onAddEntryClick = { navController.navigate(Screen.AddEntry.createRoute()) }, onEditClick = { navController.navigate(Screen.AddEntry.createRoute(it)) })
+                DashboardScreen(viewModel = viewModel, appPreferences = appPreferences, onAddEntryClick = { navController.navigate(Screen.AddEntry.createRoute()) }, onEditClick = { navController.navigate(Screen.AddEntry.createRoute(it)) })
             }
             composable(route = Screen.AddEntry.route, arguments = listOf(navArgument("habitId") { type = NavType.IntType; defaultValue = -1 })) { backStackEntry ->
                 val habitId = backStackEntry.arguments?.getInt("habitId") ?: -1
-                AddEntryScreen(viewModel = viewModel, onNavigateBack = { navController.popBackStack() }, habitId = if (habitId != -1) habitId else null)
+                AddEntryScreen(viewModel = viewModel, onNavigateBack = { navController.goBack() }, habitId = if (habitId != -1) habitId else null)
             }
             composable(Screen.Settings.route) {
                 SettingsScreen(
-                    onNavigateBack = { navController.popBackStack() },
+                    onNavigateBack = { navController.goBack() },
                     onSetupLock = { navController.navigate(Screen.SetupLock.route) },
                     securityManager = securityManager,
                     themeMode = themeMode, onThemeModeChange = onThemeModeChange,
@@ -225,12 +218,12 @@ private fun AppContent(
                 )
             }
             composable(Screen.SetupLock.route) {
-                SetupLockScreen(securityManager = securityManager, onNavigateBack = { navController.popBackStack() })
+                SetupLockScreen(securityManager = securityManager, onNavigateBack = { navController.goBack() })
             }
-            composable(Screen.Help.route) { HelpResourcesScreen(onBack = { navController.popBackStack() }) }
-            composable(Screen.Privacy.route) { PrivacyPolicyScreen(onBack = { navController.popBackStack() }) }
-            composable(Screen.Terms.route) { TermsScreen(onBack = { navController.popBackStack() }) }
-            composable(Screen.Licenses.route) { LicensesScreen(onBack = { navController.popBackStack() }) }
+            composable(Screen.Help.route) { HelpResourcesScreen(onBack = { navController.goBack() }) }
+            composable(Screen.Privacy.route) { PrivacyPolicyScreen(onBack = { navController.goBack() }) }
+            composable(Screen.Terms.route) { TermsScreen(onBack = { navController.goBack() }) }
+            composable(Screen.Licenses.route) { LicensesScreen(onBack = { navController.goBack() }) }
         }
     }
 }

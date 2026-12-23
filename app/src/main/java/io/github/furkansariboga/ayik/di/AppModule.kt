@@ -43,7 +43,7 @@ object AppModule {
             app,
             HabitDatabase::class.java,
             HabitDatabase.DATABASE_NAME
-        ).addMigrations(HabitDatabase.MIGRATION_1_2, HabitDatabase.MIGRATION_2_3).build()
+        ).addMigrations(HabitDatabase.MIGRATION_1_2, HabitDatabase.MIGRATION_2_3, HabitDatabase.MIGRATION_3_4).build()
     }
 
     @Provides

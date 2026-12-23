@@ -227,4 +227,21 @@
     <string name="source_code">سورس کوڈ</string>
     <string name="source_code_desc">AYIK مفت سافٹ ویئر ہے (GPL v3)۔ سورس دیکھیں۔</string>
     <string name="version">ورژن</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">ابھی مجھے طلب ہو رہی ہے</string>
+    <string name="urge_title">آپ نے اسے محسوس کر لیا۔ اس سے مدد ملتی ہے۔</string>
+    <string name="urge_intro">طلب عموماً وقت کے ساتھ کم ہو جاتی ہے۔ آئیے پانچ منٹ انتظار کریں۔ اسے درج کرنے سے آپ کا سلسلہ متاثر نہیں ہوتا۔</string>
+    <string name="urge_intensity">یہ کتنی شدید ہے؟</string>
+    <string name="urge_intensity_value">شدت: %1$d/5</string>
+    <string name="urge_start">پانچ منٹ انتظار کریں</string>
+    <string name="urge_breathe">دائرہ بڑا ہو تو سانس لیں، چھوٹا ہو تو سانس چھوڑیں۔</string>
+    <string name="urge_time_up">پانچ منٹ گزر گئے۔ اب آپ کیسا محسوس کر رہے ہیں؟</string>
+    <string name="urge_passed">طلب ختم ہو گئی</string>
+    <string name="urge_wait_more">مزید پانچ منٹ انتظار کریں</string>
+    <string name="urge_relapsed">دوبارہ ہو گیا</string>
+    <string name="urge_history">طلب کے لمحات</string>
+    <string name="urge_summary">درج: %1$d · گزر گئیں: %2$d</string>
+    <string name="confirm_delete_urge">یہ اندراج حذف کریں؟ آپ کا سلسلہ نہیں بدلے گا۔</string>
+    <string name="use_device_lock">ڈیوائس کا اسکرین لاک استعمال کریں</string>
 </resources>

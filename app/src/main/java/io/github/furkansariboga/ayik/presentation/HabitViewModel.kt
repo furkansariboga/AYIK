@@ -56,7 +56,7 @@ class HabitViewModel @Inject constructor(
 
     fun updateHabit(habit: Habit) = change {
         if (repository.getHabitByIdSync(habit.id)?.createdTimestamp != habit.createdTimestamp) {
-            MilestoneAwarder.changeStartDate(application, repository, habit)
+            MilestoneAwarder.changeStreak(application, repository, habit.id) { repository.updateHabit(habit) }
         } else {
             repository.updateHabit(habit)
         }
@@ -99,15 +99,14 @@ class HabitViewModel @Inject constructor(
             hourOfDay = cal.get(Calendar.HOUR_OF_DAY),
             dayOfWeek = dayOfWeek
         )
-        val id = repository.insertRelapse(relapse).toInt()
-        repository.recomputeStreakStart(habitId)
+        var id = 0
+        MilestoneAwarder.changeStreak(application, repository, habitId) { id = repository.insertRelapse(relapse).toInt() }
         onRecorded(relapse.copy(id = id))
     }
 
     /** Delete a single relapse and recompute the streak start (1.4). Also used for undo. */
     fun deleteRelapse(relapse: Relapse) = change {
-        repository.deleteRelapse(relapse)
-        repository.recomputeStreakStart(relapse.habitId)
+        MilestoneAwarder.changeStreak(application, repository, relapse.habitId) { repository.deleteRelapse(relapse) }
     }
 
     /** Log an urge. [onSaved] receives its id, for [setUrgeOutcome]. */
@@ -196,13 +195,14 @@ class HabitViewModel @Inject constructor(
     }
 
     // Guards against re-sweeping milestones (and its per-habit DB lookups) on every habit
-    // list emission when the clean-day count hasn't changed (6.2).
-    private val lastMilestoneCheckDays = mutableMapOf<Int, Int>()
+    // list emission when neither the streak nor its day count has changed (6.2).
+    private val lastMilestoneCheck = mutableMapOf<Int, Pair<Long, Long>>()
 
     fun checkAndAwardMilestones(habit: Habit) {
-        val cleanDays = HabitStats.cleanDays(System.currentTimeMillis(), habit.createdTimestamp).toInt()
-        if (lastMilestoneCheckDays[habit.id] == cleanDays) return
-        lastMilestoneCheckDays[habit.id] = cleanDays
+        val start = habit.lastOccurrenceTimestamp
+        val state = start to HabitStats.cleanDays(System.currentTimeMillis(), start)
+        if (lastMilestoneCheck[habit.id] == state) return
+        lastMilestoneCheck[habit.id] = state
         viewModelScope.launch { MilestoneAwarder.check(application, repository, habit) }
     }
 }

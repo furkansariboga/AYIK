@@ -113,6 +113,9 @@ abstract class HabitDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_urges_habitId ON urges(habitId)")
+
+                // Milestones are earned per streak; existing rows keep 0
+                db.execSQL("ALTER TABLE milestones ADD COLUMN streakStart INTEGER NOT NULL DEFAULT 0")
             }
         }
     }

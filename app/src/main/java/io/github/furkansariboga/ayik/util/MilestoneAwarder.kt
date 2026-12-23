@@ -9,6 +9,7 @@ import android.content.Context
 import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.repository.HabitRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import java.util.concurrent.TimeUnit
@@ -27,45 +28,53 @@ object MilestoneAwarder {
             repository.getHabitByIdSync(habit.id)?.let { award(context, repository, it, notify = true) }
         }
 
-    /** Saves a new start date and rebuilds the milestones to match it, without notifications. */
-    suspend fun changeStartDate(context: Context, repository: HabitRepository, updated: Habit) =
+    /**
+     * Runs a [change] to the start date or the relapses, then recalculates the streak. What the
+     * new streak has already reached is stored without notifications.
+     */
+    suspend fun changeStreak(context: Context, repository: HabitRepository, habitId: Int, change: suspend () -> Unit) =
         mutex.withLock {
-            repository.deleteMilestonesForHabit(updated.id)
-            repository.updateHabit(updated)
-            repository.recomputeStreakStart(updated.id)
-            award(context, repository, updated, notify = false)
+            change()
+            repository.recomputeStreakStart(habitId)
+            repository.getHabitByIdSync(habitId)?.let { award(context, repository, it, notify = false) }
+        }
+
+    /** The milestones of the streak that began at [start], [days] days long, with their real dates. */
+    fun milestonesOf(context: Context, habitId: Int, start: Long, days: Long): List<Milestone> =
+        MilestoneUtils.getAchievedMilestones(context, days.toInt()).map {
+            Milestone(
+                habitId = habitId,
+                dayThreshold = it.days,
+                label = it.label,
+                emoji = it.emoji,
+                achievedTimestamp = start + TimeUnit.DAYS.toMillis(it.days.toLong()),
+                streakStart = start
+            )
         }
 
     private suspend fun award(context: Context, repository: HabitRepository, habit: Habit, notify: Boolean) {
         val now = System.currentTimeMillis()
-        val cleanDays = HabitStats.cleanDays(now, habit.createdTimestamp).toInt()
-        val added = MilestoneUtils.getAchievedMilestones(context, cleanDays)
-            .filter { repository.getMilestoneByThreshold(habit.id, it.days) == null }
-        for (def in added) {
-            repository.insertMilestone(
-                Milestone(
-                    habitId = habit.id,
-                    dayThreshold = def.days,
-                    label = def.label,
-                    emoji = def.emoji,
-                    achievedTimestamp = achievedAt(habit, def.days)
-                )
-            )
+        val start = habit.lastOccurrenceTimestamp
+        val stored = repository.getMilestonesForHabit(habit.id).first()
+        val added = milestonesOf(context, habit.id, start, HabitStats.cleanDays(now, start)).filter { new ->
+            // An older version may already have announced it for this streak.
+            stored.none {
+                it.dayThreshold == new.dayThreshold &&
+                    (it.streakStart == start || it.streakStart == 0L && it.achievedTimestamp >= new.achievedTimestamp)
+            }
         }
+        added.forEach { repository.insertMilestone(it) }
         // A tracker with an old start date reaches many milestones at once: announce only the
         // latest one, and only if it is recent.
-        val latest = added.maxByOrNull { it.days } ?: return
-        if (notify && now - achievedAt(habit, latest.days) <= NOTIFY_WINDOW_MS) {
+        val latest = added.maxByOrNull { it.dayThreshold } ?: return
+        if (notify && now - latest.achievedTimestamp <= NOTIFY_WINDOW_MS) {
             MilestoneNotificationHelper.showMilestoneNotification(
                 context = context,
                 habitName = habit.name,
                 milestoneEmoji = latest.emoji,
                 milestoneLabel = latest.label,
-                notificationId = habit.id * 1000 + latest.days
+                notificationId = habit.id * 1000 + latest.dayThreshold
             )
         }
     }
-
-    private fun achievedAt(habit: Habit, days: Int): Long =
-        habit.createdTimestamp + TimeUnit.DAYS.toMillis(days.toLong())
 }

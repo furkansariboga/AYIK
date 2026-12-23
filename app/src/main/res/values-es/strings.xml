@@ -22,7 +22,7 @@
     <string name="relapse">Recaída</string>
     <string name="relapse_recorded">Recaída registrada</string>
     <string name="stats">Estadísticas</string>
-    <string name="total_savings">Ahorro total</string>
+    <string name="savings">Ahorro</string>
     <string name="last_3_relapses">Últimas 3 recaídas</string>
     <string name="avg_time_last_3">Tiempo prom. (últimas 3)</string>
     <string name="avg_time_last_5">Tiempo prom. (últimas 5)</string>
@@ -47,6 +47,8 @@
     <string name="total_time_clean">Tiempo total limpio</string>
     <string name="activity_heatmap">Mapa de actividad</string>
     <string name="milestones">Logros</string>
+    <string name="past_streaks">Rachas anteriores</string>
+    <string name="milestones_across_relapses">Logros anteriores, contados sin reiniciar tras las recaídas</string>
     <string name="relapse_journal_prompt">Reflexionar sobre lo sucedido puede ayudar. Esto es opcional y completamente privado.</string>
     <string name="journal_note_optional">Nota de diario (opcional)</string>
     <string name="trigger_optional">¿Qué lo provocó? (opcional)</string>

@@ -5,6 +5,7 @@
 */
 package io.github.furkansariboga.ayik
 
+import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.util.HabitStats
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -26,8 +27,8 @@ class HabitStatsTest {
     }
 
     @Test
-    fun totalSavings_multiplies() {
-        assertEquals(50.0, HabitStats.totalSavings(5.0, 10), 0.0001)
+    fun savings_multiplies() {
+        assertEquals(50.0, HabitStats.savings(5.0, 10), 0.0001)
     }
 
     @Test
@@ -60,5 +61,24 @@ class HabitStatsTest {
         assertEquals(100L, HabitStats.streakStart(100L, emptyList()))
         assertEquals(300L, HabitStats.streakStart(100L, listOf(300L, 200L)))
         assertEquals(500L, HabitStats.streakStart(500L, listOf(300L)))
+    }
+
+    @Test
+    fun pastStreaks_splitAtRelapses_newestFirst() {
+        assertEquals(emptyList<HabitStats.Streak>(), HabitStats.pastStreaks(100L, 100L, emptyList()))
+        assertEquals(
+            listOf(HabitStats.Streak(200L, 300L), HabitStats.Streak(100L, 200L)),
+            HabitStats.pastStreaks(100L, 300L, listOf(300L, 200L, 50L))
+        )
+    }
+
+    @Test
+    fun milestonesAcrossRelapses_keepsOnlyWhatNoStreakContains() {
+        val day = 24 * 60 * 60 * 1000L
+        fun milestone(days: Int, at: Long, streakStart: Long = 0) =
+            Milestone(habitId = 1, dayThreshold = days, label = "", achievedTimestamp = at, streakStart = streakStart)
+        val kept = milestone(7, 7 * day)
+        val all = listOf(milestone(5, 5 * day), kept, milestone(8, 3 * day), milestone(9, 14 * day, streakStart = 5 * day))
+        assertEquals(listOf(kept), HabitStats.milestonesAcrossRelapses(all, 0L, firstStreakDays = 5))
     }
 }

@@ -22,7 +22,7 @@
     <string name="relapse">Kambuh</string>
     <string name="relapse_recorded">Kambuh tercatat</string>
     <string name="stats">Statistik</string>
-    <string name="total_savings">Total Tabungan</string>
+    <string name="savings">Tabungan</string>
     <string name="last_3_relapses">3 Kambuh Terakhir</string>
     <string name="avg_time_last_3">Waktu rata-rata (3 terakhir)</string>
     <string name="avg_time_last_5">Waktu rata-rata (5 terakhir)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">Total Waktu Bersih</string>
     <string name="activity_heatmap">Peta Aktivitas</string>
     <string name="milestones">Pencapaian</string>
+    <string name="past_streaks">Seri sebelumnya</string>
+    <string name="milestones_across_relapses">Pencapaian lama, dihitung tanpa mengulang setelah kambuh</string>
     <string name="relapse_journal_prompt">Merefleksikan apa yang terjadi bisa membantu. Ini opsional dan sepenuhnya pribadi.</string>
     <string name="journal_note_optional">Catatan jurnal (opsional)</string>
     <string name="trigger_optional">Apa yang memicunya? (opsional)</string>

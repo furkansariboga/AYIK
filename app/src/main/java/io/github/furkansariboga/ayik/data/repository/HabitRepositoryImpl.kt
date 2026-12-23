@@ -101,13 +101,6 @@ class HabitRepositoryImpl @Inject constructor(
     override fun getMilestonesForHabit(habitId: Int): Flow<List<Milestone>> =
         dao.getMilestonesForHabit(habitId)
 
-    override suspend fun getMilestoneByThreshold(habitId: Int, dayThreshold: Int): Milestone? =
-        dao.getMilestoneByThreshold(habitId, dayThreshold)
-
-    override suspend fun deleteMilestonesForHabit(habitId: Int) {
-        dao.deleteMilestonesForHabit(habitId)
-    }
-
     // Urge operations
     override suspend fun insertUrge(urge: Urge): Long = dao.insertUrge(urge)
 

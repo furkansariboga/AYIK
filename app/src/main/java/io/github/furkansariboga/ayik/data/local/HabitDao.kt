@@ -101,12 +101,6 @@ interface HabitDao {
     @Query("SELECT * FROM milestones WHERE habitId = :habitId ORDER BY dayThreshold ASC")
     fun getMilestonesForHabit(habitId: Int): Flow<List<Milestone>>
 
-    @Query("SELECT * FROM milestones WHERE habitId = :habitId AND dayThreshold = :dayThreshold LIMIT 1")
-    suspend fun getMilestoneByThreshold(habitId: Int, dayThreshold: Int): Milestone?
-
-    @Query("DELETE FROM milestones WHERE habitId = :habitId")
-    suspend fun deleteMilestonesForHabit(habitId: Int)
-
     // Urge operations
     @Insert
     suspend fun insertUrge(urge: Urge): Long
@@ -157,8 +151,8 @@ interface HabitDao {
             item.restTokens.filter { tokens.add(it.timestamp to it.type) }
                 .forEach { insertRestToken(it.copy(id = 0, habitId = habitId)) }
 
-            val milestones = getMilestonesForHabitSync(habitId).mapTo(mutableSetOf()) { it.dayThreshold }
-            item.milestones.filter { milestones.add(it.dayThreshold) }
+            val milestones = getMilestonesForHabitSync(habitId).mapTo(mutableSetOf()) { it.dayThreshold to it.streakStart }
+            item.milestones.filter { milestones.add(it.dayThreshold to it.streakStart) }
                 .forEach { insertMilestone(it.copy(id = 0, habitId = habitId)) }
 
             val urges = getUrgesForHabitSync(habitId).mapTo(mutableSetOf()) { it.timestamp }

@@ -76,6 +76,7 @@ object BackupManager {
                             put("label", m.label)
                             put("emoji", m.emoji)
                             put("achievedTimestamp", m.achievedTimestamp)
+                            put("streakStart", m.streakStart)
                         })
                     }
                 })
@@ -132,7 +133,8 @@ object BackupManager {
                         dayThreshold = m.getInt("dayThreshold"),
                         label = m.optString("label", ""),
                         emoji = m.optString("emoji", "⭐"),
-                        achievedTimestamp = m.optLong("achievedTimestamp", System.currentTimeMillis())
+                        achievedTimestamp = m.optLong("achievedTimestamp", System.currentTimeMillis()),
+                        streakStart = m.optLong("streakStart", 0)
                     )
                 },
                 urges = h.optJSONArray("urges").mapObjects { u ->

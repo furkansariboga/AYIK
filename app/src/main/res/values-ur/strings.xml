@@ -22,7 +22,7 @@
     <string name="relapse">واپسی</string>
     <string name="relapse_recorded">واپسی ریکارڈ ہو گئی</string>
     <string name="stats">اعداد و شمار</string>
-    <string name="total_savings">کل بچت</string>
+    <string name="savings">بچت</string>
     <string name="last_3_relapses">آخری 3 واپسیاں</string>
     <string name="avg_time_last_3">اوسط وقت (آخری 3)</string>
     <string name="avg_time_last_5">اوسط وقت (آخری 5)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">کل صاف وقت</string>
     <string name="activity_heatmap">سرگرمی نقشہ</string>
     <string name="milestones">سنگ میل</string>
+    <string name="past_streaks">پچھلے سلسلے</string>
+    <string name="milestones_across_relapses">پرانے سنگ میل، جو دوبارہ شروع ہونے کے بعد بھی مسلسل گنے گئے</string>
     <string name="relapse_journal_prompt">کیا ہوا اس پر غور کرنا مددگار ہو سکتا ہے۔ یہ اختیاری اور مکمل طور پر نجی ہے۔</string>
     <string name="journal_note_optional">ڈائری نوٹ (اختیاری)</string>
     <string name="trigger_optional">اس کی وجہ کیا تھی؟ (اختیاری)</string>

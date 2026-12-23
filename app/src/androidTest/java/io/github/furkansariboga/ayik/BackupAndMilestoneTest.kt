@@ -11,6 +11,7 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import io.github.furkansariboga.ayik.data.local.HabitDatabase
 import io.github.furkansariboga.ayik.data.repository.HabitRepositoryImpl
 import io.github.furkansariboga.ayik.domain.model.Habit
+import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.Urge
 import io.github.furkansariboga.ayik.util.BackupManager
@@ -88,8 +89,43 @@ class BackupAndMilestoneTest {
         assertEquals(created + TimeUnit.DAYS.toMillis(1), first.first().achievedTimestamp)
         assertEquals(28, first.last().dayThreshold)
 
-        MilestoneAwarder.changeStartDate(context, repository, habit.copy(createdTimestamp = now - TimeUnit.DAYS.toMillis(3)))
-        assertEquals(listOf(1, 2, 3), repository.getMilestonesForHabit(id).first().map { it.dayThreshold })
-        assertEquals(now - TimeUnit.DAYS.toMillis(3), repository.getHabitByIdSync(id)!!.lastOccurrenceTimestamp)
+        val later = now - TimeUnit.DAYS.toMillis(3)
+        MilestoneAwarder.changeStreak(context, repository, id) { repository.updateHabit(habit.copy(createdTimestamp = later)) }
+        assertEquals(later, repository.getHabitByIdSync(id)!!.lastOccurrenceTimestamp)
+        assertEquals(listOf(1, 2, 3), earnedSince(id, later))
+    }
+
+    private suspend fun earnedSince(habitId: Int, streakStart: Long) =
+        repository.getMilestonesForHabit(habitId).first().filter { it.streakStart == streakStart }.map { it.dayThreshold }
+
+    @Test
+    fun relapseRestartsMilestonesAndKeepsTheEarlierOnes() = runBlocking {
+        val now = System.currentTimeMillis()
+        val created = now - TimeUnit.DAYS.toMillis(10)
+        val relapsedAt = now - TimeUnit.DAYS.toMillis(2)
+        val id = repository.insertHabitReturningId(Habit(name = "R", lastOccurrenceTimestamp = created, createdTimestamp = created)).toInt()
+        MilestoneAwarder.check(context, repository, repository.getHabitByIdSync(id)!!)
+        MilestoneAwarder.changeStreak(context, repository, id) { repository.insertRelapse(Relapse(habitId = id, timestamp = relapsedAt)) }
+        assertEquals(listOf(1, 2), earnedSince(id, relapsedAt))
+        assertEquals(7, earnedSince(id, created).first { it == 7 })
+
+        val before = repository.getMilestonesForHabit(id).first().size
+        val json = BackupManager.export(repository)
+        repository.deleteHabit(repository.getHabitByIdSync(id)!!)
+        BackupManager.import(repository, json)
+        val restored = repository.getAllHabitsSync().single().id
+        assertEquals(before, repository.getMilestonesForHabit(restored).first().size)
+        assertEquals(listOf(1, 2), earnedSince(restored, relapsedAt))
+    }
+
+    @Test
+    fun entriesFromOlderVersionsAreKeptAndNotAwardedAgain() = runBlocking {
+        val created = System.currentTimeMillis() - TimeUnit.DAYS.toMillis(3)
+        val id = repository.insertHabitReturningId(Habit(name = "O", lastOccurrenceTimestamp = created, createdTimestamp = created)).toInt()
+        (1..3).forEach {
+            repository.insertMilestone(Milestone(habitId = id, dayThreshold = it, label = "", achievedTimestamp = created + TimeUnit.DAYS.toMillis(it.toLong()) + 5000))
+        }
+        MilestoneAwarder.check(context, repository, repository.getHabitByIdSync(id)!!)
+        assertEquals(3, repository.getMilestonesForHabit(id).first().size)
     }
 }

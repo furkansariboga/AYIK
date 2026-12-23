@@ -22,7 +22,7 @@
     <string name="relapse">复发</string>
     <string name="relapse_recorded">复发已记录</string>
     <string name="stats">统计</string>
-    <string name="total_savings">总节省</string>
+    <string name="savings">节省</string>
     <string name="last_3_relapses">最近3次复发</string>
     <string name="avg_time_last_3">平均时间（最近3次）</string>
     <string name="avg_time_last_5">平均时间（最近5次）</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">总清洁时间</string>
     <string name="activity_heatmap">活动热图</string>
     <string name="milestones">里程碑</string>
+    <string name="past_streaks">过往连续记录</string>
+    <string name="milestones_across_relapses">早前的里程碑（复发后未重新计算）</string>
     <string name="relapse_journal_prompt">反思发生了什么可能有所帮助。这是可选的，完全私密。</string>
     <string name="journal_note_optional">日记笔记（可选）</string>
     <string name="trigger_optional">是什么触发的？（可选）</string>

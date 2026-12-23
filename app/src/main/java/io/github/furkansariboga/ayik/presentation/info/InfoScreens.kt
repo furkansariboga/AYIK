@@ -106,7 +106,7 @@ AYIK — Privacy Policy
 
 AYIK is a private, on-device self-tracking tool. It is not a medical product and does not provide medical advice, diagnosis, or treatment.
 
-What we collect: Nothing is collected by the developer. All data you enter — trackers, dates, journal notes, optional cost/time figures, milestones and rest tokens — is stored only in this app's private storage on your device.
+What we collect: Nothing is collected by the developer. All data you enter — trackers, dates, journal notes, urge entries, optional cost/time figures, milestones and rest tokens — is stored only in this app's private storage on your device.
 
 How it is used: Your data is used solely to display your trackers, statistics, widgets and notifications on this device. It is never transmitted to the developer or any third party.
 

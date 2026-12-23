@@ -227,4 +227,21 @@
     <string name="source_code">Kode sumber</string>
     <string name="source_code_desc">AYIK adalah perangkat lunak bebas (GPL v3). Lihat sumbernya.</string>
     <string name="version">Versi</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">Saya sedang ingin sekarang</string>
+    <string name="urge_title">Anda menyadarinya. Itu membantu.</string>
+    <string name="urge_intro">Keinginan biasanya mereda seiring waktu. Mari tunggu lima menit. Mencatatnya tidak memengaruhi rentetan Anda.</string>
+    <string name="urge_intensity">Seberapa kuat?</string>
+    <string name="urge_intensity_value">Kekuatan: %1$d/5</string>
+    <string name="urge_start">Tunggu lima menit</string>
+    <string name="urge_breathe">Tarik napas saat lingkaran membesar, embuskan saat mengecil.</string>
+    <string name="urge_time_up">Lima menit telah berlalu. Bagaimana perasaan Anda sekarang?</string>
+    <string name="urge_passed">Sudah reda</string>
+    <string name="urge_wait_more">Tunggu lima menit lagi</string>
+    <string name="urge_relapsed">Saya kambuh</string>
+    <string name="urge_history">Momen keinginan</string>
+    <string name="urge_summary">Dicatat: %1$d · Reda: %2$d</string>
+    <string name="confirm_delete_urge">Hapus catatan ini? Rentetan Anda tidak berubah.</string>
+    <string name="use_device_lock">Gunakan kunci layar perangkat</string>
 </resources>

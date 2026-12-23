@@ -8,8 +8,12 @@
 <data-extraction-rules>
     <cloud-backup>
         <exclude domain="sharedpref" path="ayik_security_prefs.xml"/>
+        <exclude domain="sharedpref" path="ayik_security_fallback.xml"/>
+        <exclude domain="sharedpref" path="ayik_lock_status.xml"/>
     </cloud-backup>
     <device-transfer>
         <exclude domain="sharedpref" path="ayik_security_prefs.xml"/>
+        <exclude domain="sharedpref" path="ayik_security_fallback.xml"/>
+        <exclude domain="sharedpref" path="ayik_lock_status.xml"/>
     </device-transfer>
 </data-extraction-rules>

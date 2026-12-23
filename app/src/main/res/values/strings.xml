@@ -235,4 +235,21 @@
     <string name="source_code">Source code</string>
     <string name="source_code_desc">AYIK is free software (GPL v3). View the source.</string>
     <string name="version">Version</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">I have an urge right now</string>
+    <string name="urge_title">You noticed the urge. That helps.</string>
+    <string name="urge_intro">An urge usually eases if you give it time. Let\'s wait five minutes together. Logging it does not affect your streak.</string>
+    <string name="urge_intensity">How strong is it?</string>
+    <string name="urge_intensity_value">Strength: %1$d/5</string>
+    <string name="urge_start">Wait five minutes</string>
+    <string name="urge_breathe">Breathe in as the circle grows, breathe out as it shrinks.</string>
+    <string name="urge_time_up">Five minutes have passed. How do you feel now?</string>
+    <string name="urge_passed">It passed</string>
+    <string name="urge_wait_more">Wait five more minutes</string>
+    <string name="urge_relapsed">I relapsed</string>
+    <string name="urge_history">Urges</string>
+    <string name="urge_summary">Logged: %1$d · Passed: %2$d</string>
+    <string name="confirm_delete_urge">Delete this urge entry? Your streak does not change.</string>
+    <string name="use_device_lock">Use device screen lock</string>
 </resources>

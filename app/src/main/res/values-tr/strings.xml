@@ -228,4 +228,21 @@
     <string name="source_code">Kaynak kodu</string>
     <string name="source_code_desc">AYIK özgür yazılımdır (GPL v3). Kaynağı görüntüleyin.</string>
     <string name="version">Sürüm</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">Şu an canım çekiyor</string>
+    <string name="urge_title">Fark etmeniz iyi bir adım.</string>
+    <string name="urge_intro">İsteğin zamanla genellikle hafifler. Gelin, beş dakika birlikte bekleyelim. Bunu kaydetmek serinizi etkilemez.</string>
+    <string name="urge_intensity">Ne kadar güçlü?</string>
+    <string name="urge_intensity_value">Şiddet: %1$d/5</string>
+    <string name="urge_start">Beş dakika bekleyin</string>
+    <string name="urge_breathe">Daire büyürken nefes alın, küçülürken nefes verin.</string>
+    <string name="urge_time_up">Beş dakika geçti. Şimdi nasıl hissediyorsunuz?</string>
+    <string name="urge_passed">Geçti</string>
+    <string name="urge_wait_more">Beş dakika daha bekleyin</string>
+    <string name="urge_relapsed">Nüks oldu</string>
+    <string name="urge_history">İstek anları</string>
+    <string name="urge_summary">Kaydedilen: %1$d · Geçen: %2$d</string>
+    <string name="confirm_delete_urge">Bu istek kaydı silinsin mi? Seriniz değişmez.</string>
+    <string name="use_device_lock">Cihazın ekran kilidini kullanın</string>
 </resources>

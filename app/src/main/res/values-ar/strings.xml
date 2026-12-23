@@ -227,4 +227,21 @@
     <string name="source_code">الكود المصدري</string>
     <string name="source_code_desc">AYIK برنامج حر (GPL v3). اعرض الكود المصدري.</string>
     <string name="version">الإصدار</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">أشعر برغبة الآن</string>
+    <string name="urge_title">لقد لاحظت الرغبة، وهذا يساعد.</string>
+    <string name="urge_intro">عادةً ما تخف الرغبة مع الوقت. لننتظر خمس دقائق. تسجيلها لا يؤثر في سلسلتك.</string>
+    <string name="urge_intensity">ما مدى قوتها؟</string>
+    <string name="urge_intensity_value">الشدة: %1$d/5</string>
+    <string name="urge_start">انتظر خمس دقائق</string>
+    <string name="urge_breathe">استنشق عندما تكبر الدائرة، وازفر عندما تصغر.</string>
+    <string name="urge_time_up">مرّت خمس دقائق. كيف تشعر الآن؟</string>
+    <string name="urge_passed">زالت الرغبة</string>
+    <string name="urge_wait_more">انتظر خمس دقائق أخرى</string>
+    <string name="urge_relapsed">حدثت انتكاسة</string>
+    <string name="urge_history">لحظات الرغبة</string>
+    <string name="urge_summary">المسجلة: %1$d · التي زالت: %2$d</string>
+    <string name="confirm_delete_urge">هل تريد حذف هذا السجل؟ لن تتغير سلسلتك.</string>
+    <string name="use_device_lock">استخدام قفل شاشة الجهاز</string>
 </resources>

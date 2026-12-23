@@ -21,7 +21,9 @@ import io.github.furkansariboga.ayik.data.local.HabitDao
 import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.model.Relapse
+import io.github.furkansariboga.ayik.domain.model.HabitBackup
 import io.github.furkansariboga.ayik.domain.model.RestToken
+import io.github.furkansariboga.ayik.domain.model.Urge
 import io.github.furkansariboga.ayik.domain.repository.HabitRepository
 import kotlinx.coroutines.flow.Flow
 import javax.inject.Inject
@@ -105,4 +107,17 @@ class HabitRepositoryImpl @Inject constructor(
     override suspend fun deleteMilestonesForHabit(habitId: Int) {
         dao.deleteMilestonesForHabit(habitId)
     }
+
+    // Urge operations
+    override suspend fun insertUrge(urge: Urge): Long = dao.insertUrge(urge)
+
+    override suspend fun updateUrgeOutcome(id: Int, outcome: String) = dao.updateUrgeOutcome(id, outcome)
+
+    override suspend fun deleteUrge(urge: Urge) = dao.deleteUrge(urge)
+
+    override fun getUrgesForHabit(habitId: Int): Flow<List<Urge>> = dao.getUrgesForHabit(habitId)
+
+    override suspend fun recomputeStreakStart(habitId: Int) = dao.recomputeStreakStart(habitId)
+
+    override suspend fun importBackup(items: List<HabitBackup>) = dao.importBackup(items)
 }

@@ -227,4 +227,21 @@
     <string name="source_code">原始碼</string>
     <string name="source_code_desc">AYIK是自由軟體（GPL v3）。檢視原始碼。</string>
     <string name="version">版本</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">我現在很想要</string>
+    <string name="urge_title">你察覺到了這股衝動，這很有幫助。</string>
+    <string name="urge_intro">衝動通常會隨時間減弱。我們一起等五分鐘吧。記錄它不會影響你的連續天數。</string>
+    <string name="urge_intensity">有多強烈？</string>
+    <string name="urge_intensity_value">強度：%1$d/5</string>
+    <string name="urge_start">等待五分鐘</string>
+    <string name="urge_breathe">圓圈變大時吸氣，變小時吐氣。</string>
+    <string name="urge_time_up">五分鐘過去了。你現在感覺如何？</string>
+    <string name="urge_passed">已經過去了</string>
+    <string name="urge_wait_more">再等五分鐘</string>
+    <string name="urge_relapsed">我復發了</string>
+    <string name="urge_history">衝動紀錄</string>
+    <string name="urge_summary">已記錄：%1$d · 已度過：%2$d</string>
+    <string name="confirm_delete_urge">刪除這筆衝動紀錄？連續天數不會改變。</string>
+    <string name="use_device_lock">使用裝置螢幕鎖定</string>
 </resources>

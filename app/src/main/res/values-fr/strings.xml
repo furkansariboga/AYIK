@@ -227,4 +227,21 @@
     <string name="source_code">Code source</string>
     <string name="source_code_desc">AYIK est un logiciel libre (GPL v3). Voir le code source.</string>
     <string name="version">Version</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">J\'ai une envie en ce moment</string>
+    <string name="urge_title">Vous l\'avez remarquée. Cela aide.</string>
+    <string name="urge_intro">Une envie diminue souvent avec le temps. Attendons cinq minutes. L\'enregistrer ne change pas votre série.</string>
+    <string name="urge_intensity">Quelle est son intensité ?</string>
+    <string name="urge_intensity_value">Intensité : %1$d/5</string>
+    <string name="urge_start">Attendre cinq minutes</string>
+    <string name="urge_breathe">Inspirez quand le cercle grandit, expirez quand il rétrécit.</string>
+    <string name="urge_time_up">Cinq minutes sont passées. Comment vous sentez-vous ?</string>
+    <string name="urge_passed">C\'est passé</string>
+    <string name="urge_wait_more">Attendre cinq minutes de plus</string>
+    <string name="urge_relapsed">J\'ai rechuté</string>
+    <string name="urge_history">Envies</string>
+    <string name="urge_summary">Enregistrées : %1$d · Passées : %2$d</string>
+    <string name="confirm_delete_urge">Supprimer cette envie ? Votre série ne change pas.</string>
+    <string name="use_device_lock">Utiliser le verrouillage de l\'appareil</string>
 </resources>

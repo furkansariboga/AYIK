@@ -11,6 +11,11 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -25,6 +30,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -45,19 +52,39 @@ fun SetupLockScreen(securityManager: SecurityManager, onNavigateBack: () -> Unit
     var firstEntry by remember { mutableStateOf("") }
     var errorMessage by remember { mutableStateOf<String?>(null) }
 
+    val scope = rememberCoroutineScope()
+    val lifecycleOwner = LocalLifecycleOwner.current
+    // The user just chose the lock, so do not ask for it until the app leaves the screen.
+    val keepUnlocked = {
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) securityManager.isSessionUnlocked = true
+    }
+    var saving by remember { mutableStateOf(false) }
+    val confirmCredential: (String) -> Unit = { entry ->
+        if (entry != firstEntry) {
+            errorMessage = context.getString(R.string.credentials_mismatch)
+        } else if (!saving) {
+            saving = true
+            scope.launch {
+                withContext(Dispatchers.Default) { securityManager.enableLock(selectedType, entry) }
+                keepUnlocked()
+                step = 3
+            }
+        }
+    }
+
     Scaffold(topBar = {
         TopAppBar(
             title = { Text(stringResource(R.string.setup_lock), fontWeight = FontWeight.SemiBold) },
             navigationIcon = { IconButton(onClick = onNavigateBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, null) } }
         )
     }) { innerPadding ->
-        Column(modifier = Modifier.fillMaxSize().padding(innerPadding).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(modifier = Modifier.fillMaxSize().padding(innerPadding).verticalScroll(rememberScrollState()).padding(16.dp), horizontalAlignment = Alignment.CenterHorizontally) {
             when (step) {
                 0 -> { // Choose type
                     Text(stringResource(R.string.choose_lock_type), style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 24.dp))
                     if (biometricAvailable) {
                         LockTypeCard(icon = { Icon(Icons.Default.Lock, null, Modifier.size(32.dp)) }, title = stringResource(R.string.biometric_lock),
-                            subtitle = stringResource(R.string.biometric_lock_desc), onClick = { selectedType = SecurityManager.LOCK_TYPE_BIOMETRIC; securityManager.enableLock(SecurityManager.LOCK_TYPE_BIOMETRIC); step = 3 })
+                            subtitle = stringResource(R.string.biometric_lock_desc), onClick = { selectedType = SecurityManager.LOCK_TYPE_BIOMETRIC; securityManager.enableLock(SecurityManager.LOCK_TYPE_BIOMETRIC); keepUnlocked(); step = 3 })
                         Spacer(Modifier.height(12.dp))
                     }
                     LockTypeCard(icon = { Icon(Icons.Default.Lock, null, Modifier.size(32.dp)) }, title = stringResource(R.string.pin_lock),
@@ -85,10 +112,10 @@ fun SetupLockScreen(securityManager: SecurityManager, onNavigateBack: () -> Unit
                     Text(if (selectedType == SecurityManager.LOCK_TYPE_PIN) stringResource(R.string.confirm_new_pin) else stringResource(R.string.confirm_new_password),
                         style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(bottom = 24.dp))
                     if (selectedType == SecurityManager.LOCK_TYPE_PIN) {
-                        SetupPinInput(onPinEntered = { if (it == firstEntry) { securityManager.enableLock(selectedType, it); step = 3 } else { errorMessage = context.getString(R.string.credentials_mismatch) } },
+                        SetupPinInput(onPinEntered = confirmCredential,
                             errorMessage = errorMessage, onErrorDismissed = { errorMessage = null })
                     } else {
-                        SetupPasswordInput(onPasswordEntered = { if (it == firstEntry) { securityManager.enableLock(selectedType, it); step = 3 } else { errorMessage = context.getString(R.string.credentials_mismatch) } },
+                        SetupPasswordInput(onPasswordEntered = confirmCredential,
                             errorMessage = errorMessage, onErrorDismissed = { errorMessage = null })
                     }
                 }

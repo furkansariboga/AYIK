@@ -19,6 +19,7 @@ package io.github.furkansariboga.ayik.util
 
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
 import android.os.Build
 import androidx.core.app.NotificationCompat
@@ -51,12 +52,25 @@ object MilestoneNotificationHelper {
     ) {
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
 
+        val openApp = PendingIntent.getActivity(
+            context, 0, launchAppIntent(context),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_launcher_foreground)
             .setContentTitle(context.getString(R.string.milestone_notification_title, milestoneEmoji, milestoneLabel))
             .setContentText(context.getString(R.string.milestone_notification_text, habitName))
             .setPriority(NotificationCompat.PRIORITY_DEFAULT)
             .setAutoCancel(true)
+            .setContentIntent(openApp)
+            // On a private lock screen, show only that there is a milestone, not the tracker name.
+            .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
+            .setPublicVersion(
+                NotificationCompat.Builder(context, CHANNEL_ID)
+                    .setSmallIcon(R.drawable.ic_launcher_foreground)
+                    .setContentTitle(context.getString(R.string.app_name))
+                    .build()
+            )
             .build()
 
         manager.notify(notificationId, notification)

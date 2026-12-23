@@ -36,4 +36,8 @@ object HabitStats {
         }
         return total / (sortedDesc.size - 1)
     }
+
+    /** The streak starts at the latest relapse, but never before the tracker's start date. */
+    fun streakStart(createdTimestamp: Long, relapseTimestamps: List<Long>): Long =
+        maxOf(createdTimestamp, relapseTimestamps.maxOrNull() ?: createdTimestamp)
 }

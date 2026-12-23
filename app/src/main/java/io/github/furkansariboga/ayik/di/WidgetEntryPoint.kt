@@ -9,6 +9,7 @@ import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.components.SingletonComponent
 import io.github.furkansariboga.ayik.data.local.HabitDatabase
+import io.github.furkansariboga.ayik.domain.repository.HabitRepository
 
 /**
  * Hilt entry point so code that runs outside the normal Hilt-injected entry points
@@ -20,4 +21,5 @@ import io.github.furkansariboga.ayik.data.local.HabitDatabase
 @InstallIn(SingletonComponent::class)
 interface WidgetEntryPoint {
     fun habitDatabase(): HabitDatabase
+    fun habitRepository(): HabitRepository
 }

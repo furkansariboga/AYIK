@@ -35,13 +35,14 @@ object WidgetHeatmapRenderer {
 
         val start = Calendar.getInstance().apply {
             timeInMillis = createdTimestamp
-            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            // Step at noon: some time zones skip midnight on the day the clock changes.
+            set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }
-        val today = todayCal()
+        val today = todayCal().apply { set(Calendar.HOUR_OF_DAY, 12) }
         val cur = start.clone() as Calendar
         while (!cur.after(today)) {
-            val key = cur.timeInMillis
+            val key = normalizeDay(cur.timeInMillis)
             if (!map.containsKey(key)) map[key] = DayType.CLEAN
             cur.add(Calendar.DAY_OF_YEAR, 1)
         }

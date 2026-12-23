@@ -25,10 +25,11 @@ import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.RestToken
+import io.github.furkansariboga.ayik.domain.model.Urge
 
 @Database(
-    entities = [Habit::class, Relapse::class, RestToken::class, Milestone::class],
-    version = 3,
+    entities = [Habit::class, Relapse::class, RestToken::class, Milestone::class, Urge::class],
+    version = 4,
     exportSchema = true
 )
 abstract class HabitDatabase : RoomDatabase() {
@@ -95,6 +96,23 @@ abstract class HabitDatabase : RoomDatabase() {
                     )
                 """.trimIndent())
                 db.execSQL("CREATE INDEX IF NOT EXISTS index_milestones_habitId ON milestones(habitId)")
+            }
+        }
+
+        val MIGRATION_3_4 = object : Migration(3, 4) {
+            override fun migrate(db: SupportSQLiteDatabase) {
+                db.execSQL("""
+                    CREATE TABLE IF NOT EXISTS urges (
+                        id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL,
+                        habitId INTEGER NOT NULL,
+                        timestamp INTEGER NOT NULL,
+                        intensity INTEGER NOT NULL,
+                        `trigger` TEXT NOT NULL,
+                        outcome TEXT NOT NULL,
+                        FOREIGN KEY(habitId) REFERENCES habits(id) ON DELETE CASCADE
+                    )
+                """.trimIndent())
+                db.execSQL("CREATE INDEX IF NOT EXISTS index_urges_habitId ON urges(habitId)")
             }
         }
     }

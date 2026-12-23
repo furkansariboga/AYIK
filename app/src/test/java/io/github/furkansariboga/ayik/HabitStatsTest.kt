@@ -54,4 +54,11 @@ class HabitStatsTest {
             HabitStats.averageRelapseIntervalMillis(listOf(20L, 0L, 10L))
         )
     }
+
+    @Test
+    fun streakStart_isLatestRelapse_butNotBeforeStartDate() {
+        assertEquals(100L, HabitStats.streakStart(100L, emptyList()))
+        assertEquals(300L, HabitStats.streakStart(100L, listOf(300L, 200L)))
+        assertEquals(500L, HabitStats.streakStart(500L, listOf(300L)))
+    }
 }

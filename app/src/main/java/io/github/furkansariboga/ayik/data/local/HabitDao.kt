@@ -22,11 +22,15 @@ import androidx.room.Delete
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Update
 import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.model.Relapse
+import io.github.furkansariboga.ayik.domain.model.HabitBackup
 import io.github.furkansariboga.ayik.domain.model.RestToken
+import io.github.furkansariboga.ayik.domain.model.Urge
+import io.github.furkansariboga.ayik.util.HabitStats
 import kotlinx.coroutines.flow.Flow
 
 @Dao
@@ -102,4 +106,66 @@ interface HabitDao {
 
     @Query("DELETE FROM milestones WHERE habitId = :habitId")
     suspend fun deleteMilestonesForHabit(habitId: Int)
+
+    // Urge operations
+    @Insert
+    suspend fun insertUrge(urge: Urge): Long
+
+    @Query("UPDATE urges SET outcome = :outcome WHERE id = :id")
+    suspend fun updateUrgeOutcome(id: Int, outcome: String)
+
+    @Delete
+    suspend fun deleteUrge(urge: Urge)
+
+    @Query("SELECT * FROM urges WHERE habitId = :habitId ORDER BY timestamp DESC")
+    fun getUrgesForHabit(habitId: Int): Flow<List<Urge>>
+
+    @Query("SELECT * FROM urges WHERE habitId = :habitId")
+    suspend fun getUrgesForHabitSync(habitId: Int): List<Urge>
+
+    @Query("SELECT * FROM rest_tokens WHERE habitId = :habitId")
+    suspend fun getRestTokensForHabitSync(habitId: Int): List<RestToken>
+
+    @Query("SELECT * FROM milestones WHERE habitId = :habitId")
+    suspend fun getMilestonesForHabitSync(habitId: Int): List<Milestone>
+
+    /** Sets the streak start from the tracker's start date and its remaining relapses. */
+    @Transaction
+    suspend fun recomputeStreakStart(habitId: Int) {
+        val habit = getHabitByIdSync(habitId) ?: return
+        val start = HabitStats.streakStart(habit.createdTimestamp, getRelapsesForHabitSync(habitId).map { it.timestamp })
+        if (start != habit.lastOccurrenceTimestamp) updateHabit(habit.copy(lastOccurrenceTimestamp = start))
+    }
+
+    /**
+     * Imports everything or nothing. A tracker that already exists (same name and start date)
+     * only receives the entries it lacks, so importing the same file twice adds nothing.
+     */
+    @Transaction
+    suspend fun importBackup(items: List<HabitBackup>) {
+        for (item in items) {
+            val existing = getAllHabitsSync().firstOrNull {
+                it.name == item.habit.name && it.createdTimestamp == item.habit.createdTimestamp
+            }
+            val habitId = existing?.id ?: insertHabitReturningId(item.habit.copy(id = 0)).toInt()
+
+            val relapses = getRelapsesForHabitSync(habitId).mapTo(mutableSetOf()) { it.timestamp }
+            item.relapses.filter { relapses.add(it.timestamp) }
+                .forEach { insertRelapse(it.copy(id = 0, habitId = habitId)) }
+
+            val tokens = getRestTokensForHabitSync(habitId).mapTo(mutableSetOf()) { it.timestamp to it.type }
+            item.restTokens.filter { tokens.add(it.timestamp to it.type) }
+                .forEach { insertRestToken(it.copy(id = 0, habitId = habitId)) }
+
+            val milestones = getMilestonesForHabitSync(habitId).mapTo(mutableSetOf()) { it.dayThreshold }
+            item.milestones.filter { milestones.add(it.dayThreshold) }
+                .forEach { insertMilestone(it.copy(id = 0, habitId = habitId)) }
+
+            val urges = getUrgesForHabitSync(habitId).mapTo(mutableSetOf()) { it.timestamp }
+            item.urges.filter { urges.add(it.timestamp) }
+                .forEach { insertUrge(it.copy(id = 0, habitId = habitId)) }
+
+            recomputeStreakStart(habitId)
+        }
+    }
 }

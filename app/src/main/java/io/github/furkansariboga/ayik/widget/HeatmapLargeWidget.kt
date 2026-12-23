@@ -6,78 +6,45 @@
 package io.github.furkansariboga.ayik.widget
 
 import android.content.Context
-import android.content.res.Configuration
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.glance.*
 import androidx.glance.action.clickable
 import androidx.glance.appwidget.*
 import androidx.glance.appwidget.action.actionStartActivity
 import androidx.glance.layout.*
-import androidx.glance.GlanceTheme
 import androidx.glance.text.*
+import androidx.glance.unit.ColorProvider
 import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.util.launchAppIntent
 import kotlinx.coroutines.flow.first
-import java.util.concurrent.TimeUnit
 
 class HeatmapLargeWidget : GlanceAppWidget() {
+    override val sizeMode = SizeMode.Exact
+
     override suspend fun provideGlance(context: Context, id: GlanceId) {
         val states = WidgetState.observe(context, GlanceAppWidgetManager(context).getAppWidgetId(id))
         val initial = states.first()
 
         provideContent {
             val state by states.collectAsState(initial)
-            val habit = state.habit
-            val name = habit?.name ?: context.getString(R.string.app_name)
-            val days = TimeUnit.MILLISECONDS.toDays(state.elapsed)
-            val hours = TimeUnit.MILLISECONDS.toHours(state.elapsed) % 24
-            val minutes = TimeUnit.MILLISECONDS.toMinutes(state.elapsed) % 60
-            val isDark = (context.resources.configuration.uiMode and
-                    Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES
-            val bitmap = remember(habit, state.relapses, state.restTokens, isDark, state.now / 3_600_000L) {
-                habit?.let {
-                    WidgetHeatmapRenderer.render(
-                        createdTimestamp = it.createdTimestamp,
-                        relapses = state.relapses,
-                        restTokens = state.restTokens,
-                        widthPx = 960,
-                        heightPx = 320,
-                        weeks = 52,
-                        isDarkMode = isDark
-                    )
-                }
-            }
-
-            GlanceTheme {
-                LargeContent(
-                    name = name,
-                    days = days,
-                    hours = hours,
-                    minutes = minutes,
-                    relapseCount = state.relapses.size,
-                    bitmap = bitmap
-                )
-            }
+            GlanceTheme { LargeContent(state) }
         }
     }
 }
 
 @Composable
-private fun LargeContent(
-    name: String,
-    days: Long,
-    hours: Long,
-    minutes: Long,
-    relapseCount: Int,
-    bitmap: android.graphics.Bitmap?
-) {
+private fun LargeContent(state: WidgetState) {
     val context = LocalContext.current
+    // Below Android 13 the app language does not reach the application context.
+    val texts = ContextCompat.getContextForLanguage(context)
+    val size = LocalSize.current
     Column(
         modifier = GlanceModifier
             .fillMaxSize()
@@ -93,77 +60,61 @@ private fun LargeContent(
         ) {
             Column(modifier = GlanceModifier.defaultWeight()) {
                 Text(
-                    text = name,
-                    style = TextStyle(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 14.sp,
-                        color = GlanceTheme.colors.onSurface
-                    ),
+                    text = state.title(texts),
+                    style = TextStyle(fontWeight = FontWeight.Bold, fontSize = 14.sp, color = GlanceTheme.colors.onSurface),
                     maxLines = 1
                 )
-                Text(
-                    text = "${days}d ${hours}h ${minutes}m",
-                    style = TextStyle(
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 20.sp,
-                        color = GlanceTheme.colors.primary
-                    )
-                )
+                StreakText(texts, state.elapsed, showMinutes = true, fontSize = 20.sp)
             }
-            if (relapseCount > 0) {
+            if (state.relapses.isNotEmpty()) {
                 Text(
-                    text = "× $relapseCount",
+                    text = "× ${state.relapses.size}",
                     style = TextStyle(fontSize = 12.sp, color = GlanceTheme.colors.error)
                 )
             }
         }
 
         // Dot map fills all remaining vertical space
-        if (bitmap != null) {
+        if (state.habit != null) {
             Spacer(modifier = GlanceModifier.height(6.dp))
-            Image(
-                provider = ImageProvider(bitmap),
-                contentDescription = null,
-                modifier = GlanceModifier.fillMaxWidth().defaultWeight(),
-                contentScale = ContentScale.FillBounds
+            HeatmapImage(
+                state, weeks = 52, area = DpSize(size.width - 24.dp, size.height - 88.dp),
+                modifier = GlanceModifier.fillMaxWidth().defaultWeight()
             )
             Spacer(modifier = GlanceModifier.height(4.dp))
-            LegendRow()
+            LegendRow(
+                clean = texts.getString(R.string.legend_clean),
+                relapse = texts.getString(R.string.legend_relapse),
+                difficult = texts.getString(R.string.legend_difficult),
+                paused = texts.getString(R.string.legend_paused)
+            )
         }
     }
 }
 
+/** Takes strings, not a context, so that it is redrawn when the language changes. */
 @Composable
-private fun LegendRow() {
-    val context = LocalContext.current
+private fun LegendRow(clean: String, relapse: String, difficult: String, paused: String) {
     Row(
         modifier = GlanceModifier.fillMaxWidth(),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        LegendDot(Color(WidgetHeatmapRenderer.cleanColor(false)), context.getString(R.string.legend_clean))
-        Spacer(modifier = GlanceModifier.width(8.dp))
-        LegendDot(Color(WidgetHeatmapRenderer.RELAPSE_COLOR), context.getString(R.string.legend_relapse))
-        Spacer(modifier = GlanceModifier.width(8.dp))
-        LegendDot(Color(WidgetHeatmapRenderer.DIFFICULT_COLOR), context.getString(R.string.legend_difficult))
-        Spacer(modifier = GlanceModifier.width(8.dp))
-        LegendDot(Color(WidgetHeatmapRenderer.PAUSED_COLOR), context.getString(R.string.legend_paused))
+        LegendItem(GlanceTheme.colors.primary, clean)
+        LegendItem(ColorProvider(Color(WidgetHeatmapRenderer.RELAPSE_COLOR)), relapse)
+        LegendItem(ColorProvider(Color(WidgetHeatmapRenderer.DIFFICULT_COLOR)), difficult)
+        LegendItem(ColorProvider(Color(WidgetHeatmapRenderer.PAUSED_COLOR)), paused)
     }
 }
 
+/** Its own row, because Glance drops everything after the tenth child of a container. */
 @Composable
-private fun LegendDot(color: Color, label: String) {
-    Box(
-        modifier = GlanceModifier
-            .size(8.dp)
-            .cornerRadius(4.dp)
-            .background(color),
-        contentAlignment = Alignment.Center
-    ) {}
-    Spacer(modifier = GlanceModifier.width(3.dp))
-    Text(
-        text = label,
-        style = TextStyle(fontSize = 9.sp, color = GlanceTheme.colors.onSurface)
-    )
+private fun LegendItem(color: ColorProvider, label: String) {
+    Row(verticalAlignment = Alignment.CenterVertically) {
+        Box(modifier = GlanceModifier.size(8.dp).cornerRadius(4.dp).background(color)) {}
+        Spacer(modifier = GlanceModifier.width(3.dp))
+        Text(text = label, style = TextStyle(fontSize = 9.sp, color = GlanceTheme.colors.onSurface), maxLines = 1)
+        Spacer(modifier = GlanceModifier.width(8.dp))
+    }
 }
 
 class HeatmapLargeWidgetReceiver : GlanceAppWidgetReceiver() {

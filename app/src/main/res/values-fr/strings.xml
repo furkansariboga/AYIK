@@ -94,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK Carte</string>
     <string name="widget_heatmap_large">AYIK Carte (Grand)</string>
     <string name="widget_heatmap_small_desc">Compteur avec mini carte</string>
-    <string name="widget_heatmap_medium_desc">Compteur avec carte 8 semaines</string>
-    <string name="widget_heatmap_large_desc">Compteur avec carte 12 semaines</string>
+    <string name="widget_heatmap_medium_desc">Compteur avec carte 24 semaines</string>
+    <string name="widget_heatmap_large_desc">Compteur avec carte 52 semaines</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 Jour</string>
@@ -110,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">Intervalle de mise à jour du widget</string>
+    <string name="widget_hide_name">Masquer les noms sur les widgets</string>
+    <string name="widget_hide_name_desc">Affiche « Série actuelle » au lieu du nom du suivi</string>
     <string name="battery_warning_title">Avertissement de consommation de batterie</string>
     <string name="battery_warning_desc">Choisir un intervalle de 1, 5 ou 10 minutes utilise AlarmManager et augmentera considérablement la consommation de batterie. Android peut aussi limiter ces alarmes exactes. Êtes-vous sûr de vouloir continuer ?</string>
     <string name="proceed">Continuer</string>

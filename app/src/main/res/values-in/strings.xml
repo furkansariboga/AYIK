@@ -94,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK Peta</string>
     <string name="widget_heatmap_large">AYIK Peta (Besar)</string>
     <string name="widget_heatmap_small_desc">Penghitung dengan peta mini</string>
-    <string name="widget_heatmap_medium_desc">Penghitung dengan peta 8 minggu</string>
-    <string name="widget_heatmap_large_desc">Penghitung dengan peta 12 minggu</string>
+    <string name="widget_heatmap_medium_desc">Penghitung dengan peta 24 minggu</string>
+    <string name="widget_heatmap_large_desc">Penghitung dengan peta 52 minggu</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 Hari</string>
@@ -110,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">Interval Pembaruan Widget</string>
+    <string name="widget_hide_name">Sembunyikan nama di widget</string>
+    <string name="widget_hide_name_desc">Menampilkan \"Seri Saat Ini\" sebagai ganti nama pelacak</string>
     <string name="battery_warning_title">Peringatan Konsumsi Baterai</string>
     <string name="battery_warning_desc">Memilih interval 1, 5, atau 10 menit menggunakan AlarmManager dan akan meningkatkan pemakaian baterai secara signifikan. Android juga dapat membatasi alarm tepat ini. Apakah Anda yakin ingin melanjutkan?</string>
     <string name="proceed">Lanjutkan</string>

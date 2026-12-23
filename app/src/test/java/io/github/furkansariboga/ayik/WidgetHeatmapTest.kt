@@ -7,6 +7,7 @@ package io.github.furkansariboga.ayik
 
 import io.github.furkansariboga.ayik.widget.WidgetHeatmapRenderer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.util.Calendar
 import java.util.TimeZone
@@ -31,5 +32,16 @@ class WidgetHeatmapTest {
         } finally {
             TimeZone.setDefault(old)
         }
+    }
+
+    @Test
+    fun gridKeepsAllWeeksInsideTheArea() {
+        for ((weeks, width, height) in listOf(Triple(12, 600f, 390f), Triple(24, 900f, 400f), Triple(52, 900f, 600f), Triple(52, 900f, 200f))) {
+            val grid = WidgetHeatmapRenderer.grid(weeks, width, height)
+            assertEquals(weeks, grid.columns * grid.bands)
+            assertTrue("$grid", grid.width <= width + 0.01f && grid.height <= height + 0.01f)
+        }
+        assertEquals(2, WidgetHeatmapRenderer.grid(52, 900f, 600f).bands)
+        assertEquals(1, WidgetHeatmapRenderer.grid(52, 900f, 150f).bands)
     }
 }

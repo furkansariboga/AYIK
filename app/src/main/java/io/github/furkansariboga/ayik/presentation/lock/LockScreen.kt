@@ -32,6 +32,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.withResumed
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -97,7 +98,8 @@ fun LockScreen(securityManager: SecurityManager, onUnlocked: () -> Unit) {
     }
 
     LaunchedEffect(lockType) {
-        if (lockType == SecurityManager.LOCK_TYPE_BIOMETRIC) authenticate()
+        // The app locks while it goes to the background, where Android ignores the prompt.
+        if (lockType == SecurityManager.LOCK_TYPE_BIOMETRIC) lifecycleOwner.lifecycle.withResumed { authenticate() }
     }
 
     var visible by remember { mutableStateOf(false) }

@@ -30,7 +30,10 @@ import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.presentation.info.URL_SOURCE_CODE
 import io.github.furkansariboga.ayik.security.SecurityManager
 import io.github.furkansariboga.ayik.ui.theme.ThemeMode
+import io.github.furkansariboga.ayik.widget.WidgetDataHelper
+import io.github.furkansariboga.ayik.widget.WidgetUpdateManager
 import io.github.furkansariboga.ayik.widget.widgetDataStore
+import kotlinx.coroutines.flow.map
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.launch
 
@@ -233,6 +236,23 @@ fun SettingsScreen(
                     }
                 )
             }
+
+            // Hide tracker names on widgets
+            val hideWidgetName by remember { context.widgetDataStore.data.map { it[WidgetDataHelper.hideNameKey] ?: false } }
+                .collectAsState(initial = false)
+            val setHideWidgetName: (Boolean) -> Unit = { hide ->
+                scope.launch {
+                    context.widgetDataStore.edit { it[WidgetDataHelper.hideNameKey] = hide }
+                    WidgetUpdateManager.forceUpdate(context)
+                }
+            }
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.widget_hide_name)) },
+                supportingContent = { Text(stringResource(R.string.widget_hide_name_desc)) },
+                trailingContent = { Switch(checked = hideWidgetName, onCheckedChange = setHideWidgetName) },
+                modifier = Modifier.clickable { setHideWidgetName(!hideWidgetName) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
 
             // Data section
             Text(

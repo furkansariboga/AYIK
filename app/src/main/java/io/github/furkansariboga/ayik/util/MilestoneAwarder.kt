@@ -6,6 +6,7 @@
 package io.github.furkansariboga.ayik.util
 
 import android.content.Context
+import androidx.core.content.ContextCompat
 import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.repository.HabitRepository
@@ -52,7 +53,9 @@ object MilestoneAwarder {
             )
         }
 
-    private suspend fun award(context: Context, repository: HabitRepository, habit: Habit, notify: Boolean) {
+    private suspend fun award(appContext: Context, repository: HabitRepository, habit: Habit, notify: Boolean) {
+        // Below Android 13 the app language does not reach the application context.
+        val context = ContextCompat.getContextForLanguage(appContext)
         val now = System.currentTimeMillis()
         val start = habit.lastOccurrenceTimestamp
         val stored = repository.getMilestonesForHabit(habit.id).first()

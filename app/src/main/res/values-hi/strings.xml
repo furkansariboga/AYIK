@@ -94,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK मानचित्र</string>
     <string name="widget_heatmap_large">AYIK मानचित्र (बड़ा)</string>
     <string name="widget_heatmap_small_desc">मिनी मानचित्र के साथ काउंटर</string>
-    <string name="widget_heatmap_medium_desc">8 सप्ताह के मानचित्र के साथ काउंटर</string>
-    <string name="widget_heatmap_large_desc">12 सप्ताह के मानचित्र के साथ काउंटर</string>
+    <string name="widget_heatmap_medium_desc">24 सप्ताह के मानचित्र के साथ काउंटर</string>
+    <string name="widget_heatmap_large_desc">52 सप्ताह के मानचित्र के साथ काउंटर</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 दिन</string>
@@ -110,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">विजेट अपडेट अंतराल</string>
+    <string name="widget_hide_name">विजेट पर नाम छिपाएं</string>
+    <string name="widget_hide_name_desc">ट्रैकर के नाम की जगह \"वर्तमान श्रृंखला\" दिखाता है</string>
     <string name="battery_warning_title">बैटरी खपत चेतावनी</string>
     <string name="battery_warning_desc">1, 5 या 10 मिनट का अंतराल चुनने पर AlarmManager का उपयोग होता है और बैटरी खपत काफी बढ़ जाएगी। Android इन सटीक अलार्म को सीमित भी कर सकता है। क्या आप वाकई जारी रखना चाहते हैं?</string>
     <string name="proceed">जारी रखें</string>

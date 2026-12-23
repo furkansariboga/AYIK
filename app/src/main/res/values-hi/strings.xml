@@ -22,7 +22,7 @@
     <string name="relapse">पतन</string>
     <string name="relapse_recorded">पतन दर्ज हुआ</string>
     <string name="stats">आँकड़े</string>
-    <string name="total_savings">कुल बचत</string>
+    <string name="savings">बचत</string>
     <string name="last_3_relapses">अंतिम 3 पतन</string>
     <string name="avg_time_last_3">औसत समय (अंतिम 3)</string>
     <string name="avg_time_last_5">औसत समय (अंतिम 5)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">कुल स्वच्छ समय</string>
     <string name="activity_heatmap">गतिविधि मानचित्र</string>
     <string name="milestones">उपलब्धियां</string>
+    <string name="past_streaks">पिछली श्रृंखलाएं</string>
+    <string name="milestones_across_relapses">पुरानी उपलब्धियां, दोबारा शुरू होने पर भी लगातार गिनी गईं</string>
     <string name="relapse_journal_prompt">क्या हुआ इस पर विचार करना मदद कर सकता है। यह वैकल्पिक और पूरी तरह निजी है।</string>
     <string name="journal_note_optional">जर्नल नोट (वैकल्पिक)</string>
     <string name="trigger_optional">इसका कारण क्या था? (वैकल्पिक)</string>

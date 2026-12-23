@@ -22,7 +22,7 @@
     <string name="relapse">Rechute</string>
     <string name="relapse_recorded">Rechute enregistrée</string>
     <string name="stats">Statistiques</string>
-    <string name="total_savings">Économies totales</string>
+    <string name="savings">Économies</string>
     <string name="last_3_relapses">3 dernières rechutes</string>
     <string name="avg_time_last_3">Temps moy. (3 dernières)</string>
     <string name="avg_time_last_5">Temps moy. (5 dernières)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">Temps total sans</string>
     <string name="activity_heatmap">Carte d\'activité</string>
     <string name="milestones">Jalons</string>
+    <string name="past_streaks">Séries passées</string>
+    <string name="milestones_across_relapses">Anciens jalons, comptés sans remise à zéro après les rechutes</string>
     <string name="relapse_journal_prompt">Réfléchir à ce qui s\'est passé peut aider. C\'est facultatif et entièrement privé.</string>
     <string name="journal_note_optional">Note de journal (facultatif)</string>
     <string name="trigger_optional">Qu\'est-ce qui l\'a déclenché ? (facultatif)</string>

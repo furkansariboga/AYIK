@@ -22,7 +22,7 @@
     <string name="relapse">Nüks</string>
     <string name="relapse_recorded">Nüks kaydedildi</string>
     <string name="stats">İstatistikler</string>
-    <string name="total_savings">Toplam Tasarruf</string>
+    <string name="savings">Tasarruf</string>
     <string name="last_3_relapses">Son 3 Nüks</string>
     <string name="avg_time_last_3">Ort. süre (son 3)</string>
     <string name="avg_time_last_5">Ort. süre (son 5)</string>
@@ -47,6 +47,8 @@
     <string name="total_time_clean">Toplam Temiz Süre</string>
     <string name="activity_heatmap">Aktivite Haritası</string>
     <string name="milestones">Kilometre Taşları</string>
+    <string name="past_streaks">Geçmiş seriler</string>
+    <string name="milestones_across_relapses">Nüksten sonra sıfırlanmadan sayılan eski kilometre taşları</string>
     <string name="relapse_journal_prompt">Neler olduğunu düşünmek yardımcı olabilir. Bu isteğe bağlı ve tamamen gizlidir.</string>
     <string name="journal_note_optional">Günlük notu (isteğe bağlı)</string>
     <string name="trigger_optional">Bunu ne tetikledi? (isteğe bağlı)</string>

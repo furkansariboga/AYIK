@@ -11,6 +11,7 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -36,6 +37,7 @@ import io.github.furkansariboga.ayik.presentation.components.MilestoneBadge
 import io.github.furkansariboga.ayik.presentation.components.RelapseAnalyticsView
 import io.github.furkansariboga.ayik.ui.theme.*
 import io.github.furkansariboga.ayik.util.HabitStats
+import io.github.furkansariboga.ayik.util.MilestoneAwarder
 import io.github.furkansariboga.ayik.util.TimeUtils
 import io.github.furkansariboga.ayik.util.Triggers
 import java.text.SimpleDateFormat
@@ -62,6 +64,14 @@ fun StatsBottomSheet(
     var restTokenToDelete by remember { mutableStateOf<RestToken?>(null) }
     var urgeToDelete by remember { mutableStateOf<Urge?>(null) }
 
+    val streakStart = habit.lastOccurrenceTimestamp
+    val streakDays = HabitStats.cleanDays(System.currentTimeMillis(), streakStart)
+    val streakMilestones = remember(streakStart, streakDays) { MilestoneAwarder.milestonesOf(context, habit.id, streakStart, streakDays) }
+    val pastStreaks = remember(habit, relapses) { HabitStats.pastStreaks(habit.createdTimestamp, streakStart, relapses.map { it.timestamp }) }
+    val acrossRelapses = remember(habit, pastStreaks, milestones) {
+        HabitStats.milestonesAcrossRelapses(milestones, habit.createdTimestamp, pastStreaks.lastOrNull()?.days ?: streakDays)
+    }
+
     ModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, containerColor = MaterialTheme.colorScheme.surface, tonalElevation = 2.dp) {
         LazyColumn(modifier = Modifier.fillMaxWidth().padding(horizontal = 20.dp).padding(bottom = 32.dp), verticalArrangement = Arrangement.spacedBy(16.dp)) {
             // Header
@@ -70,25 +80,23 @@ fun StatsBottomSheet(
                 Text(habit.name, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            // Total Savings Card
+            // Current streak card
             item {
                 val daysSinceCreation = HabitStats.cleanDays(System.currentTimeMillis(), habit.createdTimestamp)
-                val totalSavings = HabitStats.totalSavings(habit.dailyCost, daysSinceCreation)
                 Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.primaryContainer), shape = RoundedCornerShape(16.dp)) {
                     Column(modifier = Modifier.fillMaxWidth().padding(20.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Icon(Icons.Default.Star, null, tint = SavingsGold, modifier = Modifier.size(32.dp))
                         Spacer(Modifier.height(8.dp))
-                        Text(stringResource(R.string.total_savings), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
-                        Text(String.format(Locale.getDefault(), "%.2f", totalSavings), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(stringResource(R.string.savings), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onPrimaryContainer)
+                        Text(String.format(Locale.getDefault(), "%.2f", HabitStats.savings(habit.dailyCost, streakDays)), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold, color = MaterialTheme.colorScheme.onPrimaryContainer)
                         Spacer(Modifier.height(4.dp))
+                        Text("${stringResource(R.string.current_streak)}: $streakDays${stringResource(R.string.days)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                         Text("${stringResource(R.string.total_days_clean)}: $daysSinceCreation", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                         if (habit.dailyCost > 0) {
                             Text("${stringResource(R.string.daily_cost)}: ${String.format(Locale.getDefault(), "%.2f", habit.dailyCost)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                         }
                         if (habit.dailyTimeMinutes > 0) {
-                            val totalMinutes = HabitStats.reclaimedMinutes(habit.dailyTimeMinutes, daysSinceCreation)
-                            val hours = totalMinutes / 60; val mins = totalMinutes % 60
-                            Text("${stringResource(R.string.time_reclaimed)}: ${if (hours > 0) "${hours}h ${mins}m" else "${mins}m"}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
+                            Text("${stringResource(R.string.time_reclaimed)}: ${formatMinutes(HabitStats.reclaimedMinutes(habit.dailyTimeMinutes, streakDays))}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                         }
                         Text("${stringResource(R.string.created_on)}: ${sdf.format(Date(habit.createdTimestamp))}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onPrimaryContainer.copy(alpha = 0.7f))
                     }
@@ -96,16 +104,39 @@ fun StatsBottomSheet(
             }
 
             // Milestones
-            if (milestones.isNotEmpty()) {
+            if (streakMilestones.isNotEmpty()) {
                 item {
                     HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
                     Text(stringResource(R.string.milestones), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
                 }
                 item {
                     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                        milestones.reversed().forEach { milestone -> MilestoneBadge(milestone = milestone, modifier = Modifier.fillMaxWidth()) }
+                        streakMilestones.reversed().forEach { milestone -> MilestoneBadge(milestone = milestone, modifier = Modifier.fillMaxWidth()) }
                     }
                 }
+            }
+
+            // Past streaks: what each one reached, with its dates
+            if (pastStreaks.isNotEmpty()) {
+                item {
+                    HorizontalDivider(modifier = Modifier.padding(vertical = 4.dp))
+                    Text(stringResource(R.string.past_streaks), style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold)
+                }
+                items(pastStreaks, key = { "streak_${it.end}" }) { streak ->
+                    val earned = remember(streak) { MilestoneAwarder.milestonesOf(context, habit.id, streak.start, streak.days) }
+                    PastCard(title = "${sdf.format(Date(streak.start))} – ${sdf.format(Date(streak.end))}", milestones = earned) {
+                        Text(TimeUtils.formatElapsedTime(context, streak.end - streak.start), style = MaterialTheme.typography.bodyMedium)
+                        if (habit.dailyCost > 0) {
+                            Text("${stringResource(R.string.savings)}: ${String.format(Locale.getDefault(), "%.2f", HabitStats.savings(habit.dailyCost, streak.days))}", style = MaterialTheme.typography.bodySmall)
+                        }
+                        if (habit.dailyTimeMinutes > 0) {
+                            Text("${stringResource(R.string.time_reclaimed)}: ${formatMinutes(HabitStats.reclaimedMinutes(habit.dailyTimeMinutes, streak.days))}", style = MaterialTheme.typography.bodySmall)
+                        }
+                    }
+                }
+            }
+            if (acrossRelapses.isNotEmpty()) {
+                item { PastCard(title = stringResource(R.string.milestones_across_relapses), milestones = acrossRelapses) }
             }
 
             // Relapse Analytics
@@ -265,6 +296,24 @@ fun StatsBottomSheet(
         )
     }
 }
+
+@Composable
+private fun PastCard(title: String, milestones: List<Milestone>, details: @Composable ColumnScope.() -> Unit = {}) {
+    Card(modifier = Modifier.fillMaxWidth(), colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceVariant), shape = RoundedCornerShape(12.dp)) {
+        Column(modifier = Modifier.padding(12.dp)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium)
+            details()
+            if (milestones.isNotEmpty()) {
+                Spacer(Modifier.height(8.dp))
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    items(milestones.reversed()) { MilestoneBadge(milestone = it, animate = false) }
+                }
+            }
+        }
+    }
+}
+
+private fun formatMinutes(total: Long): String = if (total >= 60) "${total / 60}h ${total % 60}m" else "${total}m"
 
 @Composable
 private fun AverageRow(label: String, value: String) {

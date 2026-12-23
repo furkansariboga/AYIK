@@ -53,8 +53,6 @@ interface HabitRepository {
     // Milestone operations
     suspend fun insertMilestone(milestone: Milestone)
     fun getMilestonesForHabit(habitId: Int): Flow<List<Milestone>>
-    suspend fun getMilestoneByThreshold(habitId: Int, dayThreshold: Int): Milestone?
-    suspend fun deleteMilestonesForHabit(habitId: Int)
 
     // Urge operations
     suspend fun insertUrge(urge: Urge): Long

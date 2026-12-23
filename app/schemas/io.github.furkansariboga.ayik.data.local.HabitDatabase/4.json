@@ -2,7 +2,7 @@
   "formatVersion": 1,
   "database": {
     "version": 4,
-    "identityHash": "b05818ee3d3878078319eb0f09b0278a",
+    "identityHash": "3368cfcf2faa69e59e9e44efb98b2812",
     "entities": [
       {
         "tableName": "habits",
@@ -200,7 +200,7 @@
       },
       {
         "tableName": "milestones",
-        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `habitId` INTEGER NOT NULL, `dayThreshold` INTEGER NOT NULL, `label` TEXT NOT NULL, `emoji` TEXT NOT NULL, `achievedTimestamp` INTEGER NOT NULL, FOREIGN KEY(`habitId`) REFERENCES `habits`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
+        "createSql": "CREATE TABLE IF NOT EXISTS `${TABLE_NAME}` (`id` INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, `habitId` INTEGER NOT NULL, `dayThreshold` INTEGER NOT NULL, `label` TEXT NOT NULL, `emoji` TEXT NOT NULL, `achievedTimestamp` INTEGER NOT NULL, `streakStart` INTEGER NOT NULL, FOREIGN KEY(`habitId`) REFERENCES `habits`(`id`) ON UPDATE NO ACTION ON DELETE CASCADE )",
         "fields": [
           {
             "fieldPath": "id",
@@ -235,6 +235,12 @@
           {
             "fieldPath": "achievedTimestamp",
             "columnName": "achievedTimestamp",
+            "affinity": "INTEGER",
+            "notNull": true
+          },
+          {
+            "fieldPath": "streakStart",
+            "columnName": "streakStart",
             "affinity": "INTEGER",
             "notNull": true
           }
@@ -346,7 +352,7 @@
     "views": [],
     "setupQueries": [
       "CREATE TABLE IF NOT EXISTS room_master_table (id INTEGER PRIMARY KEY,identity_hash TEXT)",
-      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, 'b05818ee3d3878078319eb0f09b0278a')"
+      "INSERT OR REPLACE INTO room_master_table (id,identity_hash) VALUES(42, '3368cfcf2faa69e59e9e44efb98b2812')"
     ]
   }
 }

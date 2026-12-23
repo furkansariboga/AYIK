@@ -22,7 +22,7 @@
     <string name="relapse">পতন</string>
     <string name="relapse_recorded">পতন রেকর্ড হয়েছে</string>
     <string name="stats">পরিসংখ্যান</string>
-    <string name="total_savings">মোট সঞ্চয়</string>
+    <string name="savings">সঞ্চয়</string>
     <string name="last_3_relapses">শেষ ৩টি পতন</string>
     <string name="avg_time_last_3">গড় সময় (শেষ ৩)</string>
     <string name="avg_time_last_5">গড় সময় (শেষ ৫)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">মোট পরিচ্ছন্ন সময়</string>
     <string name="activity_heatmap">কার্যকলাপ মানচিত্র</string>
     <string name="milestones">মাইলফলক</string>
+    <string name="past_streaks">আগের ধারাগুলি</string>
+    <string name="milestones_across_relapses">আগের মাইলফলক, পুনরায় শুরু হওয়ার পরও একটানা গণনা করা</string>
     <string name="relapse_journal_prompt">কী হয়েছিল তা নিয়ে ভাবা সাহায্য করতে পারে। এটি ঐচ্ছিক এবং সম্পূর্ণ ব্যক্তিগত।</string>
     <string name="journal_note_optional">জার্নাল নোট (ঐচ্ছিক)</string>
     <string name="trigger_optional">কী কারণে হয়েছিল? (ঐচ্ছিক)</string>

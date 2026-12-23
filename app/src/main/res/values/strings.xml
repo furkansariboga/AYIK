@@ -22,7 +22,7 @@
     <string name="relapse">Relapse</string>
     <string name="relapse_recorded">Relapse recorded</string>
     <string name="stats">Statistics</string>
-    <string name="total_savings">Total Savings</string>
+    <string name="savings">Savings</string>
     <string name="last_3_relapses">Last 3 Relapses</string>
     <string name="avg_time_last_3">Avg. time (last 3)</string>
     <string name="avg_time_last_5">Avg. time (last 5)</string>
@@ -48,6 +48,8 @@
     <string name="total_time_clean">Total Time Clean</string>
     <string name="activity_heatmap">Activity Heatmap</string>
     <string name="milestones">Milestones</string>
+    <string name="past_streaks">Past streaks</string>
+    <string name="milestones_across_relapses">Earlier milestones, counted across relapses</string>
 
     <!-- Relapse Journal -->
     <string name="relapse_journal_prompt">Reflecting on what happened can help. This is optional and completely private.</string>

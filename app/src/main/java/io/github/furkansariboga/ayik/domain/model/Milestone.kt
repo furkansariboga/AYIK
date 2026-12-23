@@ -39,5 +39,7 @@ data class Milestone(
     val dayThreshold: Int, // The number of days needed for this milestone
     val label: String, // e.g., "1 Day", "1 Week"
     val emoji: String = "⭐", // emoji/icon for the milestone
-    val achievedTimestamp: Long = System.currentTimeMillis()
+    val achievedTimestamp: Long = System.currentTimeMillis(),
+    /** Start of the streak that earned it; 0 for entries from versions that ignored relapses. */
+    val streakStart: Long = 0
 )

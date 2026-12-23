@@ -47,6 +47,7 @@ import io.github.furkansariboga.ayik.presentation.components.MilestoneBadge
 import io.github.furkansariboga.ayik.presentation.stats.StatsBottomSheet
 import io.github.furkansariboga.ayik.presentation.urge.UrgeSheet
 import io.github.furkansariboga.ayik.util.HabitStats
+import io.github.furkansariboga.ayik.util.MilestoneAwarder
 import io.github.furkansariboga.ayik.util.MilestoneUtils
 import io.github.furkansariboga.ayik.util.TimeUtils
 import io.github.furkansariboga.ayik.util.Triggers
@@ -382,8 +383,6 @@ fun HabitItem(
     val relapses by relapsesFlow.collectAsState(initial = emptyList())
     val restTokensFlow = remember(habit.id) { viewModel.getRestTokensForHabit(habit.id) }
     val restTokens by restTokensFlow.collectAsState(initial = emptyList())
-    val milestonesFlow = remember(habit.id) { viewModel.getMilestonesForHabit(habit.id) }
-    val milestones by milestonesFlow.collectAsState(initial = emptyList())
 
     var appeared by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { appeared = true }
@@ -420,12 +419,12 @@ fun HabitItem(
                 Text(formattedTotalTime, style = MaterialTheme.typography.bodyMedium, fontWeight = FontWeight.Medium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
-            val daysSinceStart = HabitStats.cleanDays(currentTime, habit.createdTimestamp)
+            val streakDays = HabitStats.cleanDays(currentTime, habit.lastOccurrenceTimestamp)
 
             if (habit.dailyCost > 0) {
                 Spacer(Modifier.height(4.dp))
-                val savedAmount = HabitStats.totalSavings(habit.dailyCost, daysSinceStart)
-                Text("${stringResource(R.string.total_savings)}: ${String.format(Locale.getDefault(), "%.2f", savedAmount)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                val savedAmount = HabitStats.savings(habit.dailyCost, streakDays)
+                Text("${stringResource(R.string.savings)}: ${String.format(Locale.getDefault(), "%.2f", savedAmount)}", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
 
             // Expanded content
@@ -435,7 +434,7 @@ fun HabitItem(
                 Spacer(Modifier.height(12.dp))
 
                 if (habit.dailyTimeMinutes > 0) {
-                    val totalMinutesReclaimed = HabitStats.reclaimedMinutes(habit.dailyTimeMinutes, daysSinceStart)
+                    val totalMinutesReclaimed = HabitStats.reclaimedMinutes(habit.dailyTimeMinutes, streakDays)
                     val hoursReclaimed = totalMinutesReclaimed / 60
                     val minsRemaining = totalMinutesReclaimed % 60
                     val timeReclaimedText = if (hoursReclaimed > 0) "${hoursReclaimed}h ${minsRemaining}m" else "${minsRemaining}m"
@@ -453,7 +452,7 @@ fun HabitItem(
                 }
 
                 // Next milestone (8)
-                val cleanDaysInt = daysSinceStart.toInt()
+                val cleanDaysInt = streakDays.toInt()
                 val nextMilestone = remember(cleanDaysInt) { MilestoneUtils.getNextMilestone(context, cleanDaysInt) }
                 nextMilestone?.let { next ->
                     val daysLeft = (next.days - cleanDaysInt).coerceAtLeast(0)
@@ -475,6 +474,9 @@ fun HabitItem(
                 Spacer(Modifier.height(4.dp))
                 HeatmapView(createdTimestamp = habit.createdTimestamp, relapses = relapses, restTokens = restTokens, modifier = Modifier.fillMaxWidth())
 
+                val milestones = remember(habit.lastOccurrenceTimestamp, streakDays) {
+                    MilestoneAwarder.milestonesOf(context, habit.id, habit.lastOccurrenceTimestamp, streakDays)
+                }
                 if (milestones.isNotEmpty()) {
                     Spacer(Modifier.height(12.dp))
                     Text(stringResource(R.string.milestones), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = MaterialTheme.colorScheme.onSurfaceVariant)

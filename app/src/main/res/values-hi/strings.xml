@@ -22,7 +22,7 @@
     <string name="relapse">पतन</string>
     <string name="relapse_recorded">पतन दर्ज हुआ</string>
     <string name="stats">आँकड़े</string>
-    <string name="total_savings">कुल बचत</string>
+    <string name="savings">बचत</string>
     <string name="last_3_relapses">अंतिम 3 पतन</string>
     <string name="avg_time_last_3">औसत समय (अंतिम 3)</string>
     <string name="avg_time_last_5">औसत समय (अंतिम 5)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">कुल स्वच्छ समय</string>
     <string name="activity_heatmap">गतिविधि मानचित्र</string>
     <string name="milestones">उपलब्धियां</string>
+    <string name="past_streaks">पिछली श्रृंखलाएं</string>
+    <string name="milestones_across_relapses">पुरानी उपलब्धियां, दोबारा शुरू होने पर भी लगातार गिनी गईं</string>
     <string name="relapse_journal_prompt">क्या हुआ इस पर विचार करना मदद कर सकता है। यह वैकल्पिक और पूरी तरह निजी है।</string>
     <string name="journal_note_optional">जर्नल नोट (वैकल्पिक)</string>
     <string name="trigger_optional">इसका कारण क्या था? (वैकल्पिक)</string>
@@ -92,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK मानचित्र</string>
     <string name="widget_heatmap_large">AYIK मानचित्र (बड़ा)</string>
     <string name="widget_heatmap_small_desc">मिनी मानचित्र के साथ काउंटर</string>
-    <string name="widget_heatmap_medium_desc">8 सप्ताह के मानचित्र के साथ काउंटर</string>
-    <string name="widget_heatmap_large_desc">12 सप्ताह के मानचित्र के साथ काउंटर</string>
+    <string name="widget_heatmap_medium_desc">24 सप्ताह के मानचित्र के साथ काउंटर</string>
+    <string name="widget_heatmap_large_desc">52 सप्ताह के मानचित्र के साथ काउंटर</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 दिन</string>
@@ -108,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">विजेट अपडेट अंतराल</string>
+    <string name="widget_hide_name">विजेट पर नाम छिपाएं</string>
+    <string name="widget_hide_name_desc">ट्रैकर के नाम की जगह \"वर्तमान श्रृंखला\" दिखाता है</string>
     <string name="battery_warning_title">बैटरी खपत चेतावनी</string>
     <string name="battery_warning_desc">1, 5 या 10 मिनट का अंतराल चुनने पर AlarmManager का उपयोग होता है और बैटरी खपत काफी बढ़ जाएगी। Android इन सटीक अलार्म को सीमित भी कर सकता है। क्या आप वाकई जारी रखना चाहते हैं?</string>
     <string name="proceed">जारी रखें</string>
@@ -227,4 +231,21 @@
     <string name="source_code">स्रोत कोड</string>
     <string name="source_code_desc">AYIK मुफ्त सॉफ्टवेयर है (GPL v3)। स्रोत देखें।</string>
     <string name="version">संस्करण</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">अभी मुझे तलब हो रही है</string>
+    <string name="urge_title">आपने इसे पहचाना। इससे मदद मिलती है।</string>
+    <string name="urge_intro">तलब आमतौर पर समय के साथ कम हो जाती है। आइए पाँच मिनट रुकें। इसे दर्ज करने से आपकी स्ट्रीक नहीं बदलती।</string>
+    <string name="urge_intensity">यह कितनी तेज़ है?</string>
+    <string name="urge_intensity_value">तीव्रता: %1$d/5</string>
+    <string name="urge_start">पाँच मिनट रुकें</string>
+    <string name="urge_breathe">घेरा बढ़े तो साँस लें, घटे तो साँस छोड़ें।</string>
+    <string name="urge_time_up">पाँच मिनट हो गए। अब आप कैसा महसूस कर रहे हैं?</string>
+    <string name="urge_passed">तलब चली गई</string>
+    <string name="urge_wait_more">पाँच मिनट और रुकें</string>
+    <string name="urge_relapsed">रिलैप्स हो गया</string>
+    <string name="urge_history">तलब के पल</string>
+    <string name="urge_summary">दर्ज: %1$d · गुज़र गईं: %2$d</string>
+    <string name="confirm_delete_urge">यह प्रविष्टि हटाएँ? आपकी स्ट्रीक नहीं बदलेगी।</string>
+    <string name="use_device_lock">डिवाइस का स्क्रीन लॉक इस्तेमाल करें</string>
 </resources>

@@ -26,8 +26,8 @@ import androidx.compose.ui.unit.sp
 import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.RestToken
+import java.text.SimpleDateFormat
 import java.util.*
-import java.util.concurrent.TimeUnit
 
 @OptIn(ExperimentalTextApi::class)
 @Composable
@@ -84,7 +84,7 @@ fun HeatmapView(
             cal.add(Calendar.WEEK_OF_YEAR, -(weeks - 1))
             cal.set(Calendar.DAY_OF_WEEK, cal.firstDayOfWeek)
 
-            val dayLabels = listOf("" to 0, "M" to 1, "" to 2, "W" to 3, "" to 4, "F" to 5, "" to 6)
+            val dayLabels = weekdayLabels(cal.firstDayOfWeek)
             dayLabels.forEach { (label, dayIndex) ->
                 if (label.isNotEmpty()) {
                     val y = topLabelPx + dayIndex * (cellSizePx + cellSpacingPx) + cellSizePx / 2
@@ -96,6 +96,7 @@ fun HeatmapView(
                 }
             }
 
+            val creationDayKey = dayKey(Calendar.getInstance().apply { timeInMillis = createdTimestamp })
             var prevMonth = -1
             for (week in 0 until weeks) {
                 for (day in 0..6) {
@@ -122,7 +123,7 @@ fun HeatmapView(
 
                     val dayKey = dayKey(currentCal)
                     val isFuture = currentCal.after(today)
-                    val isBeforeCreation = currentCal.timeInMillis < createdTimestamp - TimeUnit.DAYS.toMillis(1)
+                    val isBeforeCreation = dayKey < creationDayKey
 
                     val color = when {
                         isFuture || isBeforeCreation -> emptyColor
@@ -142,6 +143,15 @@ fun HeatmapView(
                 }
             }
         }
+    }
+}
+
+/** Mon/Wed/Fri labels, each with its row. The first row is the locale's first day of the week. */
+private fun weekdayLabels(firstDayOfWeek: Int): List<Pair<String, Int>> {
+    val narrow = SimpleDateFormat("EEEEE", Locale.getDefault())
+    return listOf(Calendar.MONDAY, Calendar.WEDNESDAY, Calendar.FRIDAY).map { day ->
+        val date = Calendar.getInstance().apply { set(Calendar.DAY_OF_WEEK, day) }.time
+        narrow.format(date) to (day - firstDayOfWeek + 7) % 7
     }
 }
 

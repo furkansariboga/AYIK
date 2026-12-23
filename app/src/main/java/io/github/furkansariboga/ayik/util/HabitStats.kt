@@ -5,6 +5,7 @@
 */
 package io.github.furkansariboga.ayik.util
 
+import io.github.furkansariboga.ayik.domain.model.Milestone
 import java.util.concurrent.TimeUnit
 
 /**
@@ -13,14 +14,14 @@ import java.util.concurrent.TimeUnit
  */
 object HabitStats {
 
-    /** Whole days between creation and now, never negative. */
-    fun cleanDays(nowMillis: Long, createdTimestamp: Long): Long =
-        TimeUnit.MILLISECONDS.toDays(nowMillis - createdTimestamp).coerceAtLeast(0)
+    /** Whole days between [startTimestamp] and [endMillis], never negative. */
+    fun cleanDays(endMillis: Long, startTimestamp: Long): Long =
+        TimeUnit.MILLISECONDS.toDays(endMillis - startTimestamp).coerceAtLeast(0)
 
-    /** Total money attributed to abstaining since creation. */
-    fun totalSavings(dailyCost: Double, days: Long): Double = dailyCost * days
+    /** Money attributed to abstaining for [days] days. */
+    fun savings(dailyCost: Double, days: Long): Double = dailyCost * days
 
-    /** Total minutes reclaimed since creation. */
+    /** Minutes reclaimed in [days] days. */
     fun reclaimedMinutes(dailyTimeMinutes: Int, days: Long): Long = dailyTimeMinutes.toLong() * days
 
     /**
@@ -35,5 +36,32 @@ object HabitStats {
             total += sortedDesc[i] - sortedDesc[i + 1]
         }
         return total / (sortedDesc.size - 1)
+    }
+
+    /** The streak starts at the latest relapse, but never before the tracker's start date. */
+    fun streakStart(createdTimestamp: Long, relapseTimestamps: List<Long>): Long =
+        maxOf(createdTimestamp, relapseTimestamps.maxOrNull() ?: createdTimestamp)
+
+    /** A streak that ended with a relapse at [end]. */
+    data class Streak(val start: Long, val end: Long) {
+        val days: Long get() = cleanDays(end, start)
+    }
+
+    /** Every finished streak between the tracker's start and the current streak, newest first. */
+    fun pastStreaks(createdTimestamp: Long, currentStart: Long, relapseTimestamps: List<Long>): List<Streak> {
+        val ends = (relapseTimestamps + currentStart)
+            .filter { it > createdTimestamp && it <= currentStart }.distinct().sorted()
+        return (listOf(createdTimestamp) + ends).zipWithNext { start, end -> Streak(start, end) }.reversed()
+    }
+
+    /**
+     * Milestones that older versions awarded by counting across relapses. No streak contains
+     * them, so they are listed separately. Ones that the start date rules out are left out.
+     */
+    fun milestonesAcrossRelapses(
+        milestones: List<Milestone>, createdTimestamp: Long, firstStreakDays: Long
+    ): List<Milestone> = milestones.filter {
+        it.streakStart == 0L && it.dayThreshold > firstStreakDays &&
+            cleanDays(it.achievedTimestamp, createdTimestamp) >= it.dayThreshold
     }
 }

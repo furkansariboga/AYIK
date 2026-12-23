@@ -20,7 +20,9 @@ package io.github.furkansariboga.ayik.domain.repository
 import io.github.furkansariboga.ayik.domain.model.Habit
 import io.github.furkansariboga.ayik.domain.model.Milestone
 import io.github.furkansariboga.ayik.domain.model.Relapse
+import io.github.furkansariboga.ayik.domain.model.HabitBackup
 import io.github.furkansariboga.ayik.domain.model.RestToken
+import io.github.furkansariboga.ayik.domain.model.Urge
 import kotlinx.coroutines.flow.Flow
 
 interface HabitRepository {
@@ -51,6 +53,13 @@ interface HabitRepository {
     // Milestone operations
     suspend fun insertMilestone(milestone: Milestone)
     fun getMilestonesForHabit(habitId: Int): Flow<List<Milestone>>
-    suspend fun getMilestoneByThreshold(habitId: Int, dayThreshold: Int): Milestone?
-    suspend fun deleteMilestonesForHabit(habitId: Int)
+
+    // Urge operations
+    suspend fun insertUrge(urge: Urge): Long
+    suspend fun updateUrgeOutcome(id: Int, outcome: String)
+    suspend fun deleteUrge(urge: Urge)
+    fun getUrgesForHabit(habitId: Int): Flow<List<Urge>>
+
+    suspend fun recomputeStreakStart(habitId: Int)
+    suspend fun importBackup(items: List<HabitBackup>)
 }

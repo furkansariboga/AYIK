@@ -7,11 +7,14 @@ package io.github.furkansariboga.ayik.widget
 
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.Color
 import android.graphics.Paint
 import android.graphics.RectF
 import io.github.furkansariboga.ayik.domain.model.Relapse
 import io.github.furkansariboga.ayik.domain.model.RestToken
 import java.util.Calendar
+import kotlin.math.ceil
+import kotlin.math.sqrt
 
 object WidgetHeatmapRenderer {
 
@@ -35,13 +38,14 @@ object WidgetHeatmapRenderer {
 
         val start = Calendar.getInstance().apply {
             timeInMillis = createdTimestamp
-            set(Calendar.HOUR_OF_DAY, 0); set(Calendar.MINUTE, 0)
+            // Step at noon: some time zones skip midnight on the day the clock changes.
+            set(Calendar.HOUR_OF_DAY, 12); set(Calendar.MINUTE, 0)
             set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
         }
-        val today = todayCal()
+        val today = todayCal().apply { set(Calendar.HOUR_OF_DAY, 12) }
         val cur = start.clone() as Calendar
         while (!cur.after(today)) {
-            val key = cur.timeInMillis
+            val key = normalizeDay(cur.timeInMillis)
             if (!map.containsKey(key)) map[key] = DayType.CLEAN
             cur.add(Calendar.DAY_OF_YEAR, 1)
         }
@@ -50,44 +54,39 @@ object WidgetHeatmapRenderer {
     }
 
     /**
-     * Renders a dot-map bitmap that fills [widthPx]×[heightPx] exactly — no padding,
-     * no centering. cellW and cellH are computed independently so the grid always
-     * occupies every pixel. Pair with ContentScale.FillBounds in the widget Image.
+     * Square cells in one row of weeks, or in two when that makes the cells larger. [pitch] is the
+     * distance between cell starts in pixels.
      */
-    fun render(
-        createdTimestamp: Long,
-        relapses: List<Relapse>,
-        restTokens: List<RestToken>,
-        widthPx: Int,
-        heightPx: Int,
-        weeks: Int,
-        isDarkMode: Boolean
-    ): Bitmap {
-        val dayTypeMap = buildDayTypeMap(createdTimestamp, relapses, restTokens)
-        return renderFromMap(dayTypeMap, widthPx, heightPx, weeks, isDarkMode)
+    data class Grid(val weeks: Int, val bands: Int, val pitch: Float) {
+        val columns: Int get() = (weeks + bands - 1) / bands
+        val gap: Float get() = pitch * GAP
+        val width: Float get() = columns * pitch - gap
+        val height: Float get() = (bands * ROWS - 1) * pitch - gap
+
+        /** The system rejects widgets with too many pixels. The launcher scales a smaller grid up. */
+        fun limitedTo(pixels: Float): Grid =
+            if (width * height <= pixels) this else copy(pitch = pitch * sqrt(pixels / (width * height)))
     }
 
-    fun renderFromMap(
-        dayTypeMap: Map<Long, DayType>,
-        widthPx: Int,
-        heightPx: Int,
-        weeks: Int,
-        isDarkMode: Boolean
-    ): Bitmap {
-        val w = widthPx.coerceAtLeast(4)
-        val h = heightPx.coerceAtLeast(4)
-        val bitmap = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-        val canvas = Canvas(bitmap)
-        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+    /** The grid with the largest cells that shows [weeks] weeks in [width] x [height] pixels. */
+    fun grid(weeks: Int, width: Float, height: Float): Grid = (1..2).map { bands ->
+        val columns = (weeks + bands - 1) / bands
+        Grid(weeks, bands, minOf(width / (columns - GAP), height / (bands * ROWS - 1 - GAP)).coerceAtLeast(MIN_PITCH_PX))
+    }.maxBy { it.pitch }
 
-        // Gap is 15 % of the cell in each axis — computed independently
-        // so the grid fills the bitmap with zero dead space.
-        val gapRatio = 0.15f
-        val cellW = w.toFloat() / (weeks + (weeks - 1) * gapRatio)
-        val cellH = h.toFloat() / (7 + 6 * gapRatio)
-        val gapX = cellW * gapRatio
-        val gapY = cellH * gapRatio
-        val cornerR = minOf(cellW, cellH) * 0.22f
+    /** Same-sized bitmaps to stack. [empty] and [clean] are white, for tinting. */
+    class Layers(val empty: Bitmap, val clean: Bitmap, val events: Bitmap)
+
+    fun render(dayTypeMap: Map<Long, DayType>, grid: Grid): Layers {
+        fun newBitmap() = Bitmap.createBitmap(ceil(grid.width).toInt(), ceil(grid.height).toInt(), Bitmap.Config.ARGB_8888)
+        val layers = Layers(newBitmap(), newBitmap(), newBitmap())
+        val empty = Canvas(layers.empty)
+        val clean = Canvas(layers.clean)
+        val events = Canvas(layers.events)
+        val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply { style = Paint.Style.FILL }
+        val cell = grid.pitch - grid.gap
+        val cornerR = cell * 0.22f
+        val weeks = grid.weeks
 
         val today = todayCal()
         val startCal = Calendar.getInstance().apply {
@@ -106,24 +105,26 @@ object WidgetHeatmapRenderer {
                 cur.set(Calendar.HOUR_OF_DAY, 0); cur.set(Calendar.MINUTE, 0)
                 cur.set(Calendar.SECOND, 0); cur.set(Calendar.MILLISECOND, 0)
 
-                paint.color = when {
-                    cur.after(today) -> emptyColor(isDarkMode)
-                    else -> when (dayTypeMap[cur.timeInMillis]) {
-                        DayType.CLEAN     -> cleanColor(isDarkMode)
-                        DayType.RELAPSE   -> RELAPSE_COLOR
-                        DayType.DIFFICULT -> DIFFICULT_COLOR
-                        DayType.PAUSED    -> PAUSED_COLOR
-                        else              -> emptyColor(isDarkMode)
-                    }
+                val type = if (cur.after(today)) DayType.EMPTY else dayTypeMap[cur.timeInMillis] ?: DayType.EMPTY
+                val canvas = when (type) {
+                    DayType.EMPTY -> empty
+                    DayType.CLEAN -> clean
+                    else -> events
+                }
+                paint.color = when (type) {
+                    DayType.RELAPSE   -> RELAPSE_COLOR
+                    DayType.DIFFICULT -> DIFFICULT_COLOR
+                    DayType.PAUSED    -> PAUSED_COLOR
+                    else              -> Color.WHITE
                 }
 
-                val x = week * (cellW + gapX)
-                val y = day  * (cellH + gapY)
-                canvas.drawRoundRect(RectF(x, y, x + cellW, y + cellH), cornerR, cornerR, paint)
+                val x = (week % grid.columns) * grid.pitch
+                val y = (week / grid.columns * ROWS + day) * grid.pitch
+                canvas.drawRoundRect(RectF(x, y, x + cell, y + cell), cornerR, cornerR, paint)
             }
         }
 
-        return bitmap
+        return layers
     }
 
     private fun normalizeDay(ts: Long): Long = Calendar.getInstance().apply {
@@ -137,8 +138,9 @@ object WidgetHeatmapRenderer {
         set(Calendar.SECOND, 0); set(Calendar.MILLISECOND, 0)
     }
 
-    fun cleanColor(dark: Boolean) = if (dark) 0xFFD0BCFF.toInt() else 0xFF6650A4.toInt()
-    fun emptyColor(dark: Boolean) = if (dark) 0xFF2A2A2A.toInt() else 0xFFE8E8E8.toInt()
+    private const val GAP = 0.13f // of the pitch
+    private const val ROWS = 8 // seven days and an empty row between bands
+    private const val MIN_PITCH_PX = 4f
 
     val RELAPSE_COLOR:   Int = 0xFFEF5350.toInt()
     val DIFFICULT_COLOR: Int = 0xFFFFCA28.toInt()

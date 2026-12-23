@@ -22,7 +22,7 @@
     <string name="relapse">Rechute</string>
     <string name="relapse_recorded">Rechute enregistrée</string>
     <string name="stats">Statistiques</string>
-    <string name="total_savings">Économies totales</string>
+    <string name="savings">Économies</string>
     <string name="last_3_relapses">3 dernières rechutes</string>
     <string name="avg_time_last_3">Temps moy. (3 dernières)</string>
     <string name="avg_time_last_5">Temps moy. (5 dernières)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">Temps total sans</string>
     <string name="activity_heatmap">Carte d\'activité</string>
     <string name="milestones">Jalons</string>
+    <string name="past_streaks">Séries passées</string>
+    <string name="milestones_across_relapses">Anciens jalons, comptés sans remise à zéro après les rechutes</string>
     <string name="relapse_journal_prompt">Réfléchir à ce qui s\'est passé peut aider. C\'est facultatif et entièrement privé.</string>
     <string name="journal_note_optional">Note de journal (facultatif)</string>
     <string name="trigger_optional">Qu\'est-ce qui l\'a déclenché ? (facultatif)</string>
@@ -92,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK Carte</string>
     <string name="widget_heatmap_large">AYIK Carte (Grand)</string>
     <string name="widget_heatmap_small_desc">Compteur avec mini carte</string>
-    <string name="widget_heatmap_medium_desc">Compteur avec carte 8 semaines</string>
-    <string name="widget_heatmap_large_desc">Compteur avec carte 12 semaines</string>
+    <string name="widget_heatmap_medium_desc">Compteur avec carte 24 semaines</string>
+    <string name="widget_heatmap_large_desc">Compteur avec carte 52 semaines</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 Jour</string>
@@ -108,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">Intervalle de mise à jour du widget</string>
+    <string name="widget_hide_name">Masquer les noms sur les widgets</string>
+    <string name="widget_hide_name_desc">Affiche « Série actuelle » au lieu du nom du suivi</string>
     <string name="battery_warning_title">Avertissement de consommation de batterie</string>
     <string name="battery_warning_desc">Choisir un intervalle de 1, 5 ou 10 minutes utilise AlarmManager et augmentera considérablement la consommation de batterie. Android peut aussi limiter ces alarmes exactes. Êtes-vous sûr de vouloir continuer ?</string>
     <string name="proceed">Continuer</string>
@@ -227,4 +231,21 @@
     <string name="source_code">Code source</string>
     <string name="source_code_desc">AYIK est un logiciel libre (GPL v3). Voir le code source.</string>
     <string name="version">Version</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">J\'ai une envie en ce moment</string>
+    <string name="urge_title">Vous l\'avez remarquée. Cela aide.</string>
+    <string name="urge_intro">Une envie diminue souvent avec le temps. Attendons cinq minutes. L\'enregistrer ne change pas votre série.</string>
+    <string name="urge_intensity">Quelle est son intensité ?</string>
+    <string name="urge_intensity_value">Intensité : %1$d/5</string>
+    <string name="urge_start">Attendre cinq minutes</string>
+    <string name="urge_breathe">Inspirez quand le cercle grandit, expirez quand il rétrécit.</string>
+    <string name="urge_time_up">Cinq minutes sont passées. Comment vous sentez-vous ?</string>
+    <string name="urge_passed">C\'est passé</string>
+    <string name="urge_wait_more">Attendre cinq minutes de plus</string>
+    <string name="urge_relapsed">J\'ai rechuté</string>
+    <string name="urge_history">Envies</string>
+    <string name="urge_summary">Enregistrées : %1$d · Passées : %2$d</string>
+    <string name="confirm_delete_urge">Supprimer cette envie ? Votre série ne change pas.</string>
+    <string name="use_device_lock">Utiliser le verrouillage de l\'appareil</string>
 </resources>

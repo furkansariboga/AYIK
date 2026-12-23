@@ -30,7 +30,10 @@ import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.presentation.info.URL_SOURCE_CODE
 import io.github.furkansariboga.ayik.security.SecurityManager
 import io.github.furkansariboga.ayik.ui.theme.ThemeMode
+import io.github.furkansariboga.ayik.widget.WidgetDataHelper
+import io.github.furkansariboga.ayik.widget.WidgetUpdateManager
 import io.github.furkansariboga.ayik.widget.widgetDataStore
+import kotlinx.coroutines.flow.map
 import androidx.datastore.preferences.core.edit
 import kotlinx.coroutines.launch
 
@@ -61,15 +64,13 @@ fun SettingsScreen(
     )
 
     val currentLocales = AppCompatDelegate.getApplicationLocales()
-    val currentLocale = if (!currentLocales.isEmpty) {
-        val firstLocale = currentLocales.get(0)
-        if (firstLocale?.language == "zh") {
-            if (firstLocale.script == "Hant" || firstLocale.country == "TW" || firstLocale.country == "HK") "zh-Hant" else "zh-Hans"
-        } else {
-            val lang = firstLocale?.language ?: "en"
-            if (lang == "in") "id" else lang
-        }
-    } else "en"
+    // Without a choice in the app, the system language is in use.
+    val activeLocale = currentLocales.get(0) ?: context.resources.configuration.locales.get(0)
+    val currentLocale = when (activeLocale.language) {
+        "zh" -> if (activeLocale.script == "Hant" || activeLocale.country in listOf("TW", "HK", "MO")) "zh-Hant" else "zh-Hans"
+        "in" -> "id"
+        else -> activeLocale.language
+    }
 
     var showLanguageDialog by remember { mutableStateOf(false) }
     var showThemeDialog by remember { mutableStateOf(false) }
@@ -235,6 +236,23 @@ fun SettingsScreen(
                     }
                 )
             }
+
+            // Hide tracker names on widgets
+            val hideWidgetName by remember { context.widgetDataStore.data.map { it[WidgetDataHelper.hideNameKey] ?: false } }
+                .collectAsState(initial = false)
+            val setHideWidgetName: (Boolean) -> Unit = { hide ->
+                scope.launch {
+                    context.widgetDataStore.edit { it[WidgetDataHelper.hideNameKey] = hide }
+                    WidgetUpdateManager.forceUpdate(context)
+                }
+            }
+            ListItem(
+                headlineContent = { Text(stringResource(R.string.widget_hide_name)) },
+                supportingContent = { Text(stringResource(R.string.widget_hide_name_desc)) },
+                trailingContent = { Switch(checked = hideWidgetName, onCheckedChange = setHideWidgetName) },
+                modifier = Modifier.clickable { setHideWidgetName(!hideWidgetName) }
+            )
+            HorizontalDivider(modifier = Modifier.padding(horizontal = 16.dp))
 
             // Data section
             Text(

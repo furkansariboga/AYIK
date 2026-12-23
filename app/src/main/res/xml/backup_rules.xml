@@ -7,4 +7,6 @@
 -->
 <full-backup-content>
     <exclude domain="sharedpref" path="ayik_security_prefs.xml"/>
+    <exclude domain="sharedpref" path="ayik_security_fallback.xml"/>
+    <exclude domain="sharedpref" path="ayik_lock_status.xml"/>
 </full-backup-content>

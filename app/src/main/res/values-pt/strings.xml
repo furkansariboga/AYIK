@@ -22,7 +22,7 @@
     <string name="relapse">Recaída</string>
     <string name="relapse_recorded">Recaída registada</string>
     <string name="stats">Estatísticas</string>
-    <string name="total_savings">Poupança total</string>
+    <string name="savings">Poupança</string>
     <string name="last_3_relapses">Últimas 3 recaídas</string>
     <string name="avg_time_last_3">Tempo méd. (últimas 3)</string>
     <string name="avg_time_last_5">Tempo méd. (últimas 5)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">Tempo total limpo</string>
     <string name="activity_heatmap">Mapa de atividade</string>
     <string name="milestones">Conquistas</string>
+    <string name="past_streaks">Sequências anteriores</string>
+    <string name="milestones_across_relapses">Conquistas antigas, contadas sem reiniciar após as recaídas</string>
     <string name="relapse_journal_prompt">Refletir sobre o que aconteceu pode ajudar. Isto é opcional e completamente privado.</string>
     <string name="journal_note_optional">Nota de diário (opcional)</string>
     <string name="trigger_optional">O que desencadeou isto? (opcional)</string>
@@ -92,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK Mapa</string>
     <string name="widget_heatmap_large">AYIK Mapa (Grande)</string>
     <string name="widget_heatmap_small_desc">Contador com mini mapa</string>
-    <string name="widget_heatmap_medium_desc">Contador com mapa de 8 semanas</string>
-    <string name="widget_heatmap_large_desc">Contador com mapa de 12 semanas</string>
+    <string name="widget_heatmap_medium_desc">Contador com mapa de 24 semanas</string>
+    <string name="widget_heatmap_large_desc">Contador com mapa de 52 semanas</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 Dia</string>
@@ -108,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">Intervalo de atualização do widget</string>
+    <string name="widget_hide_name">Ocultar nomes nos widgets</string>
+    <string name="widget_hide_name_desc">Mostra \"Sequência atual\" em vez do nome do registro</string>
     <string name="battery_warning_title">Aviso de consumo de bateria</string>
     <string name="battery_warning_desc">Selecionar um intervalo de 1, 5 ou 10 minutos usa o AlarmManager e aumentará significativamente o consumo de bateria. O Android também pode limitar estes alarmes exatos. Tem a certeza de que deseja continuar?</string>
     <string name="proceed">Continuar</string>
@@ -227,4 +231,21 @@
     <string name="source_code">Código-fonte</string>
     <string name="source_code_desc">O AYIK é software livre (GPL v3). Ver o código-fonte.</string>
     <string name="version">Versão</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">Estou com vontade agora</string>
+    <string name="urge_title">Você percebeu a vontade. Isso ajuda.</string>
+    <string name="urge_intro">A vontade costuma diminuir com o tempo. Vamos esperar cinco minutos. Registrar não afeta sua sequência.</string>
+    <string name="urge_intensity">Qual é a intensidade?</string>
+    <string name="urge_intensity_value">Intensidade: %1$d/5</string>
+    <string name="urge_start">Esperar cinco minutos</string>
+    <string name="urge_breathe">Inspire quando o círculo crescer e expire quando diminuir.</string>
+    <string name="urge_time_up">Cinco minutos se passaram. Como você se sente agora?</string>
+    <string name="urge_passed">Passou</string>
+    <string name="urge_wait_more">Esperar mais cinco minutos</string>
+    <string name="urge_relapsed">Tive uma recaída</string>
+    <string name="urge_history">Momentos de vontade</string>
+    <string name="urge_summary">Registrados: %1$d · Superados: %2$d</string>
+    <string name="confirm_delete_urge">Excluir este registro? Sua sequência não muda.</string>
+    <string name="use_device_lock">Usar o bloqueio do dispositivo</string>
 </resources>

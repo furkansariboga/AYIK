@@ -22,7 +22,7 @@
     <string name="relapse">Nüks</string>
     <string name="relapse_recorded">Nüks kaydedildi</string>
     <string name="stats">İstatistikler</string>
-    <string name="total_savings">Toplam Tasarruf</string>
+    <string name="savings">Tasarruf</string>
     <string name="last_3_relapses">Son 3 Nüks</string>
     <string name="avg_time_last_3">Ort. süre (son 3)</string>
     <string name="avg_time_last_5">Ort. süre (son 5)</string>
@@ -47,6 +47,8 @@
     <string name="total_time_clean">Toplam Temiz Süre</string>
     <string name="activity_heatmap">Aktivite Haritası</string>
     <string name="milestones">Kilometre Taşları</string>
+    <string name="past_streaks">Geçmiş seriler</string>
+    <string name="milestones_across_relapses">Nüksten sonra sıfırlanmadan sayılan eski kilometre taşları</string>
     <string name="relapse_journal_prompt">Neler olduğunu düşünmek yardımcı olabilir. Bu isteğe bağlı ve tamamen gizlidir.</string>
     <string name="journal_note_optional">Günlük notu (isteğe bağlı)</string>
     <string name="trigger_optional">Bunu ne tetikledi? (isteğe bağlı)</string>
@@ -93,8 +95,8 @@
     <string name="widget_heatmap_medium">AYIK Harita</string>
     <string name="widget_heatmap_large">AYIK Harita (Büyük)</string>
     <string name="widget_heatmap_small_desc">Mini harita ile sayaç gösterir</string>
-    <string name="widget_heatmap_medium_desc">8 haftalık harita ile sayaç gösterir</string>
-    <string name="widget_heatmap_large_desc">12 haftalık harita ile sayaç gösterir</string>
+    <string name="widget_heatmap_medium_desc">24 haftalık harita ile sayaç gösterir</string>
+    <string name="widget_heatmap_large_desc">52 haftalık harita ile sayaç gösterir</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 Gün</string>
@@ -109,6 +111,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">Widget Güncelleme Aralığı</string>
+    <string name="widget_hide_name">Widget\'larda adı gizle</string>
+    <string name="widget_hide_name_desc">Takipçi adı yerine \"Mevcut Seri\" yazar</string>
     <string name="battery_warning_title">Pil Tüketimi Uyarısı</string>
     <string name="battery_warning_desc">1, 5 veya 10 dakikalık bir aralık seçmek AlarmManager kullanır ve pil tüketimini önemli ölçüde artırır. Android bu kesin alarmları kısıtlayabilir. Devam etmek istediğinizden emin misiniz?</string>
     <string name="proceed">Devam Et</string>
@@ -228,4 +232,21 @@
     <string name="source_code">Kaynak kodu</string>
     <string name="source_code_desc">AYIK özgür yazılımdır (GPL v3). Kaynağı görüntüleyin.</string>
     <string name="version">Sürüm</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">Şu an canım çekiyor</string>
+    <string name="urge_title">Fark etmeniz iyi bir adım.</string>
+    <string name="urge_intro">İsteğin zamanla genellikle hafifler. Gelin, beş dakika birlikte bekleyelim. Bunu kaydetmek serinizi etkilemez.</string>
+    <string name="urge_intensity">Ne kadar güçlü?</string>
+    <string name="urge_intensity_value">Şiddet: %1$d/5</string>
+    <string name="urge_start">Beş dakika bekleyin</string>
+    <string name="urge_breathe">Daire büyürken nefes alın, küçülürken nefes verin.</string>
+    <string name="urge_time_up">Beş dakika geçti. Şimdi nasıl hissediyorsunuz?</string>
+    <string name="urge_passed">Geçti</string>
+    <string name="urge_wait_more">Beş dakika daha bekleyin</string>
+    <string name="urge_relapsed">Nüks oldu</string>
+    <string name="urge_history">İstek anları</string>
+    <string name="urge_summary">Kaydedilen: %1$d · Geçen: %2$d</string>
+    <string name="confirm_delete_urge">Bu istek kaydı silinsin mi? Seriniz değişmez.</string>
+    <string name="use_device_lock">Cihazın ekran kilidini kullanın</string>
 </resources>

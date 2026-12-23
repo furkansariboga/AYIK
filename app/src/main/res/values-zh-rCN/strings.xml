@@ -22,7 +22,7 @@
     <string name="relapse">复发</string>
     <string name="relapse_recorded">复发已记录</string>
     <string name="stats">统计</string>
-    <string name="total_savings">总节省</string>
+    <string name="savings">节省</string>
     <string name="last_3_relapses">最近3次复发</string>
     <string name="avg_time_last_3">平均时间（最近3次）</string>
     <string name="avg_time_last_5">平均时间（最近5次）</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">总清洁时间</string>
     <string name="activity_heatmap">活动热图</string>
     <string name="milestones">里程碑</string>
+    <string name="past_streaks">过往连续记录</string>
+    <string name="milestones_across_relapses">早前的里程碑（复发后未重新计算）</string>
     <string name="relapse_journal_prompt">反思发生了什么可能有所帮助。这是可选的，完全私密。</string>
     <string name="journal_note_optional">日记笔记（可选）</string>
     <string name="trigger_optional">是什么触发的？（可选）</string>
@@ -92,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK 热图</string>
     <string name="widget_heatmap_large">AYIK 热图（大）</string>
     <string name="widget_heatmap_small_desc">带迷你热图的计数器</string>
-    <string name="widget_heatmap_medium_desc">带8周热图的计数器</string>
-    <string name="widget_heatmap_large_desc">带12周热图的计数器</string>
+    <string name="widget_heatmap_medium_desc">带24周热图的计数器</string>
+    <string name="widget_heatmap_large_desc">带52周热图的计数器</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">1 天</string>
@@ -108,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">小部件更新间隔</string>
+    <string name="widget_hide_name">在小部件上隐藏名称</string>
+    <string name="widget_hide_name_desc">显示“当前连续”而不是记录名称</string>
     <string name="battery_warning_title">电池消耗警告</string>
     <string name="battery_warning_desc">选择1、5或10分钟的间隔会使用AlarmManager，并显著增加电池消耗。Android也可能限制这些精确闹钟。确定要继续吗？</string>
     <string name="proceed">继续</string>
@@ -227,4 +231,21 @@
     <string name="source_code">源代码</string>
     <string name="source_code_desc">AYIK是自由软件（GPL v3）。查看源代码。</string>
     <string name="version">版本</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">我现在很想要</string>
+    <string name="urge_title">你察觉到了这股冲动，这很有帮助。</string>
+    <string name="urge_intro">冲动通常会随时间减弱。我们一起等五分钟吧。记录它不会影响你的连续天数。</string>
+    <string name="urge_intensity">有多强烈？</string>
+    <string name="urge_intensity_value">强度：%1$d/5</string>
+    <string name="urge_start">等待五分钟</string>
+    <string name="urge_breathe">圆圈变大时吸气，变小时呼气。</string>
+    <string name="urge_time_up">五分钟过去了。你现在感觉怎么样？</string>
+    <string name="urge_passed">已经过去了</string>
+    <string name="urge_wait_more">再等五分钟</string>
+    <string name="urge_relapsed">我复发了</string>
+    <string name="urge_history">冲动记录</string>
+    <string name="urge_summary">已记录：%1$d · 已度过：%2$d</string>
+    <string name="confirm_delete_urge">删除这条冲动记录？连续天数不会改变。</string>
+    <string name="use_device_lock">使用设备屏幕锁</string>
 </resources>

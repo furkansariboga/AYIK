@@ -9,8 +9,9 @@ import android.appwidget.AppWidgetManager
 import android.content.Context
 import android.content.Intent
 import android.os.Bundle
-import androidx.activity.ComponentActivity
+import android.view.WindowManager
 import androidx.activity.compose.setContent
+import androidx.appcompat.app.AppCompatActivity
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
@@ -26,10 +27,18 @@ import androidx.datastore.preferences.core.edit
 import androidx.glance.appwidget.updateAll
 import io.github.furkansariboga.ayik.R
 import io.github.furkansariboga.ayik.domain.model.Habit
+import io.github.furkansariboga.ayik.presentation.lock.AppLockGate
+import io.github.furkansariboga.ayik.security.SecurityManager
 import io.github.furkansariboga.ayik.ui.theme.AYIKTheme
+import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.launch
+import javax.inject.Inject
 
-class WidgetConfigActivity : ComponentActivity() {
+@AndroidEntryPoint
+class WidgetConfigActivity : AppCompatActivity() {
+
+    @Inject lateinit var securityManager: SecurityManager
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
 
@@ -43,17 +52,22 @@ class WidgetConfigActivity : ComponentActivity() {
             return
         }
 
+        // The tracker names are private: same rules as in the main screen.
+        if (securityManager.isHideRecentsEnabled) window.addFlags(WindowManager.LayoutParams.FLAG_SECURE)
+
         setContent {
             AYIKTheme {
-                WidgetConfigScreen(
-                    context = this,
-                    appWidgetId = appWidgetId,
-                    onHabitSelected = {
-                        val resultValue = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
-                        setResult(RESULT_OK, resultValue)
-                        finish()
-                    }
-                )
+                AppLockGate(securityManager) {
+                    WidgetConfigScreen(
+                        context = this,
+                        appWidgetId = appWidgetId,
+                        onHabitSelected = {
+                            val resultValue = Intent().putExtra(AppWidgetManager.EXTRA_APPWIDGET_ID, appWidgetId)
+                            setResult(RESULT_OK, resultValue)
+                            finish()
+                        }
+                    )
+                }
             }
         }
     }

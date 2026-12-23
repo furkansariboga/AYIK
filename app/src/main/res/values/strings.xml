@@ -22,7 +22,7 @@
     <string name="relapse">Relapse</string>
     <string name="relapse_recorded">Relapse recorded</string>
     <string name="stats">Statistics</string>
-    <string name="total_savings">Total Savings</string>
+    <string name="savings">Savings</string>
     <string name="last_3_relapses">Last 3 Relapses</string>
     <string name="avg_time_last_3">Avg. time (last 3)</string>
     <string name="avg_time_last_5">Avg. time (last 5)</string>
@@ -48,6 +48,8 @@
     <string name="total_time_clean">Total Time Clean</string>
     <string name="activity_heatmap">Activity Heatmap</string>
     <string name="milestones">Milestones</string>
+    <string name="past_streaks">Past streaks</string>
+    <string name="milestones_across_relapses">Earlier milestones, counted across relapses</string>
 
     <!-- Relapse Journal -->
     <string name="relapse_journal_prompt">Reflecting on what happened can help. This is optional and completely private.</string>
@@ -109,6 +111,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">Widget Update Interval</string>
+    <string name="widget_hide_name">Hide names on widgets</string>
+    <string name="widget_hide_name_desc">Show \"Current Streak\" instead of the tracker name</string>
     <string name="battery_warning_title">Battery Consumption Warning</string>
     <string name="battery_warning_desc">Selecting an interval of 1, 5, or 10 minutes uses AlarmManager and will significantly increase battery drain. Android may also throttle these exact alarms. Are you sure you want to proceed?</string>
     <string name="proceed">Proceed</string>
@@ -235,4 +239,21 @@
     <string name="source_code">Source code</string>
     <string name="source_code_desc">AYIK is free software (GPL v3). View the source.</string>
     <string name="version">Version</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">I have an urge right now</string>
+    <string name="urge_title">You noticed the urge. That helps.</string>
+    <string name="urge_intro">An urge usually eases if you give it time. Let\'s wait five minutes together. Logging it does not affect your streak.</string>
+    <string name="urge_intensity">How strong is it?</string>
+    <string name="urge_intensity_value">Strength: %1$d/5</string>
+    <string name="urge_start">Wait five minutes</string>
+    <string name="urge_breathe">Breathe in as the circle grows, breathe out as it shrinks.</string>
+    <string name="urge_time_up">Five minutes have passed. How do you feel now?</string>
+    <string name="urge_passed">It passed</string>
+    <string name="urge_wait_more">Wait five more minutes</string>
+    <string name="urge_relapsed">I relapsed</string>
+    <string name="urge_history">Urges</string>
+    <string name="urge_summary">Logged: %1$d · Passed: %2$d</string>
+    <string name="confirm_delete_urge">Delete this urge entry? Your streak does not change.</string>
+    <string name="use_device_lock">Use device screen lock</string>
 </resources>

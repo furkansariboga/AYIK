@@ -29,7 +29,7 @@ class MigrationTest {
     )
 
     @Test
-    fun migrateAll_1_to_3() {
+    fun migrateAll_1_to_4() {
         // Create v1 with a seed row, then run all migrations and validate the final schema.
         helper.createDatabase(testDb, 1).apply {
             execSQL(
@@ -40,10 +40,11 @@ class MigrationTest {
 
         helper.runMigrationsAndValidate(
             testDb,
-            3,
+            4,
             true,
             HabitDatabase.MIGRATION_1_2,
-            HabitDatabase.MIGRATION_2_3
+            HabitDatabase.MIGRATION_2_3,
+            HabitDatabase.MIGRATION_3_4
         )
     }
 }

@@ -22,7 +22,7 @@
     <string name="relapse">انتكاسة</string>
     <string name="relapse_recorded">تم تسجيل الانتكاسة</string>
     <string name="stats">الإحصائيات</string>
-    <string name="total_savings">إجمالي التوفير</string>
+    <string name="savings">التوفير</string>
     <string name="last_3_relapses">آخر 3 انتكاسات</string>
     <string name="avg_time_last_3">متوسط الوقت (آخر 3)</string>
     <string name="avg_time_last_5">متوسط الوقت (آخر 5)</string>
@@ -46,6 +46,8 @@
     <string name="total_time_clean">إجمالي الوقت النظيف</string>
     <string name="activity_heatmap">خريطة النشاط</string>
     <string name="milestones">الإنجازات</string>
+    <string name="past_streaks">السلاسل السابقة</string>
+    <string name="milestones_across_relapses">إنجازات سابقة احتُسبت دون إعادة العد بعد الانتكاس</string>
     <string name="relapse_journal_prompt">التفكير فيما حدث قد يساعد. هذا اختياري وخاص تماماً.</string>
     <string name="journal_note_optional">ملاحظة يومية (اختياري)</string>
     <string name="trigger_optional">ما الذي أدى إلى ذلك؟ (اختياري)</string>
@@ -92,8 +94,8 @@
     <string name="widget_heatmap_medium">AYIK خريطة</string>
     <string name="widget_heatmap_large">AYIK خريطة (كبير)</string>
     <string name="widget_heatmap_small_desc">عداد مع خريطة مصغرة</string>
-    <string name="widget_heatmap_medium_desc">عداد مع خريطة 8 أسابيع</string>
-    <string name="widget_heatmap_large_desc">عداد مع خريطة 12 أسبوعاً</string>
+    <string name="widget_heatmap_medium_desc">عداد مع خريطة 24 أسبوعاً</string>
+    <string name="widget_heatmap_large_desc">عداد مع خريطة 52 أسبوعاً</string>
 
     <!-- Dynamic Milestones -->
     <string name="milestone_one_day">يوم واحد</string>
@@ -108,6 +110,8 @@
 
     <!-- Widget Settings -->
     <string name="widget_update_interval">فترة تحديث الأداة</string>
+    <string name="widget_hide_name">إخفاء الأسماء في الأدوات</string>
+    <string name="widget_hide_name_desc">عرض \"السلسلة الحالية\" بدلاً من اسم المتتبع</string>
     <string name="battery_warning_title">تحذير استهلاك البطارية</string>
     <string name="battery_warning_desc">اختيار فترة 1 أو 5 أو 10 دقائق يستخدم AlarmManager وسيزيد من استهلاك البطارية بشكل كبير. قد يقيّد Android أيضاً هذه التنبيهات الدقيقة. هل أنت متأكد أنك تريد المتابعة؟</string>
     <string name="proceed">متابعة</string>
@@ -227,4 +231,21 @@
     <string name="source_code">الكود المصدري</string>
     <string name="source_code_desc">AYIK برنامج حر (GPL v3). اعرض الكود المصدري.</string>
     <string name="version">الإصدار</string>
+
+    <!-- Urge log -->
+    <string name="urge_button">أشعر برغبة الآن</string>
+    <string name="urge_title">لقد لاحظت الرغبة، وهذا يساعد.</string>
+    <string name="urge_intro">عادةً ما تخف الرغبة مع الوقت. لننتظر خمس دقائق. تسجيلها لا يؤثر في سلسلتك.</string>
+    <string name="urge_intensity">ما مدى قوتها؟</string>
+    <string name="urge_intensity_value">الشدة: %1$d/5</string>
+    <string name="urge_start">انتظر خمس دقائق</string>
+    <string name="urge_breathe">استنشق عندما تكبر الدائرة، وازفر عندما تصغر.</string>
+    <string name="urge_time_up">مرّت خمس دقائق. كيف تشعر الآن؟</string>
+    <string name="urge_passed">زالت الرغبة</string>
+    <string name="urge_wait_more">انتظر خمس دقائق أخرى</string>
+    <string name="urge_relapsed">حدثت انتكاسة</string>
+    <string name="urge_history">لحظات الرغبة</string>
+    <string name="urge_summary">المسجلة: %1$d · التي زالت: %2$d</string>
+    <string name="confirm_delete_urge">هل تريد حذف هذا السجل؟ لن تتغير سلسلتك.</string>
+    <string name="use_device_lock">استخدام قفل شاشة الجهاز</string>
 </resources>
